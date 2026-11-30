@@ -3,21 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OKAZAKI DANCE DUI</title>
-  <!-- Phosphor Icons for menu icons & carets -->
-  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <title>DANCE DUI</title>
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" />
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
     :root {
-      --accent: rgb(225, 225, 232);
-      --accent-glow: rgba(225, 225, 232, 0.28);
-      --accent-soft: rgba(255, 255, 255, 0.12);
-      --bg-dark: rgba(11, 11, 13, 0.95);
-      --bg-panel: rgba(17, 17, 20, 0.96);
-      --border-subtle: rgba(255, 255, 255, 0.1);
-      --text-main: #ffffff;
-      --text-muted: rgba(255, 255, 255, 0.55);
+      --bg-primary: rgba(11, 12, 17, 0.93);
+      --bg-secondary: rgba(18, 20, 28, 0.95);
+      --bg-elevated: rgba(255, 255, 255, 0.04);
+      --bg-hover: rgba(124, 92, 255, 0.16);
+      --accent: #7c5cff;
+      --accent-glow: rgba(124, 92, 255, 0.42);
+      --accent-secondary: #a78bfa;
+      --text-primary: #f4f5f8;
+      --text-secondary: #9aa0b4;
+      --text-muted: #63697d;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-accent: rgba(124, 92, 255, 0.45);
+      --success: #22c55e;
+      --error: #ef4444;
+      --info: #38bdf8;
+      --radius-lg: 14px;
+      --radius-md: 9px;
+      --radius-sm: 6px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
     }
 
     * {
@@ -25,1164 +34,1238 @@
       margin: 0;
       padding: 0;
       user-select: none;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
 
-    body, html {
+    html, body {
       width: 100vw;
       height: 100vh;
+      background: transparent !important;
       overflow: hidden;
-      background: transparent;
-      color: var(--text-main);
+      font-family: var(--font-sans);
+      color: var(--text-primary);
     }
 
-    #root {
-      width: 100%;
-      height: 100%;
-      position: relative;
-    }
-
-    /* ================= INJECTION LOADER ================= */
-    .InjectionOverlay {
+    /* ==================== INJECTION SPLASH ==================== */
+    #injection-overlay {
       position: fixed;
       inset: 0;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: rgba(6, 6, 8, 0.7);
-      backdrop-filter: blur(4px);
-      z-index: 9999;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.95);
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 900;
+    }
+
+    #injection-overlay.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .injection-card {
+      width: 360px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      border-top: 1px solid var(--border-accent);
+      border-radius: var(--radius-lg);
+      padding: 24px 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(124, 92, 255, 0.14);
+      backdrop-filter: blur(16px);
+    }
+
+    .injection-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .injection-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+      animation: pulse 1.4s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    .injection-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+    }
+
+    .injection-version {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent-secondary);
+      background: rgba(124, 92, 255, 0.14);
+      border: 1px solid rgba(124, 92, 255, 0.28);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .injection-status {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      min-height: 18px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #b794f4);
+      border-radius: 999px;
+      box-shadow: 0 0 12px var(--accent-glow);
+      transition: width 0.25s ease;
+    }
+
+    /* ==================== MAIN MENU CONTAINER ==================== */
+    #menu-wrapper {
+      position: fixed;
+      top: 50%;
+      left: 38px;
+      width: 390px;
+      transform: translateY(-50%) translateX(-24px);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 500;
     }
 
-    .InjectionOverlay.visible {
+    #menu-wrapper.visible {
       opacity: 1;
+      transform: translateY(-50%) translateX(0);
     }
 
-    .InjectionBox {
-      background: var(--bg-dark);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      box-shadow: 0 0 28px rgba(0, 0, 0, 0.85), 0 0 15px rgba(255, 255, 255, 0.1);
-      border-radius: 0.5vw;
-      padding: 1.4vw 2.2vw;
-      text-align: center;
-      width: 20vw;
+    .menu-shell {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), 0 0 1px 1px rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(18px);
     }
 
-    .InjectionTitle {
-      font-size: 0.95vw;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      color: #fff;
-      text-transform: uppercase;
-      margin-bottom: 0.35vw;
+    /* Banner */
+    .menu-banner {
+      position: relative;
+      height: 76px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background:
+        radial-gradient(circle at 85% 20%, rgba(124, 92, 255, 0.32), transparent 60%),
+        linear-gradient(135deg, rgba(22, 24, 35, 0.98), rgba(12, 13, 19, 0.98));
+      border-bottom: 1px solid var(--border-subtle);
     }
 
-    .InjectionSub {
-      font-size: 0.72vw;
+    .banner-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .banner-logo {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      background: linear-gradient(180deg, #ffffff 20%, #b8b2d8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .banner-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      letter-spacing: 0.04em;
+    }
+
+    .banner-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-secondary);
+      background: rgba(124, 92, 255, 0.15);
+      border: 1px solid var(--border-accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Breadcrumb & Counter Bar */
+    .menu-subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 16px;
+      background: rgba(255, 255, 255, 0.02);
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 11.5px;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 280px;
+    }
+
+    .breadcrumb span.crumb-active {
+      color: var(--text-primary);
+    }
+
+    .breadcrumb span.crumb-sep {
       color: var(--text-muted);
-      margin-bottom: 0.9vw;
     }
 
-    .InjectionBarBg {
-      width: 100%;
-      height: 0.3vw;
+    .item-counter {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent-secondary);
+      background: rgba(124, 92, 255, 0.12);
+      padding: 2px 7px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Category Tabs */
+    .category-bar {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 10px;
+      background: rgba(8, 9, 13, 0.65);
+      border-bottom: 1px solid var(--border-subtle);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .category-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .category-bar.has-categories {
+      display: flex;
+    }
+
+    .category-tab {
+      flex: 1 0 auto;
+      text-align: center;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-radius: var(--radius-sm);
+      transition: all 0.18s ease;
+      border: 1px solid transparent;
+    }
+
+    .category-tab.active {
+      color: #ffffff;
+      background: rgba(124, 92, 255, 0.22);
+      border-color: var(--border-accent);
+      box-shadow: 0 2px 10px rgba(124, 92, 255, 0.2);
+    }
+
+    /* Elements List */
+    .elements-viewport {
+      position: relative;
+      max-height: 418px;
+      overflow-y: auto;
+      padding: 8px;
+      scrollbar-width: none;
+    }
+
+    .elements-viewport::-webkit-scrollbar {
+      display: none;
+    }
+
+    .menu-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 38px;
+      padding: 0 12px;
+      margin-bottom: 3px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .menu-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .menu-item.active {
+      background: linear-gradient(90deg, rgba(124, 92, 255, 0.24) 0%, rgba(124, 92, 255, 0.08) 100%);
+      border-color: var(--border-accent);
+    }
+
+    .menu-item.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 7px;
+      bottom: 7px;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .menu-item.locked {
+      opacity: 0.55;
+    }
+
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .item-icon {
+      width: 18px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      transition: color 0.15s ease;
+    }
+
+    .menu-item.active .item-icon {
+      color: var(--accent-secondary);
+    }
+
+    .item-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .menu-item.active .item-label {
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .item-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      margin-left: 10px;
+    }
+
+    /* Divider */
+    .menu-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 10px 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-secondary);
+    }
+
+    .menu-divider::before,
+    .menu-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border-subtle);
+    }
+
+    /* Controls: Checkbox */
+    .toggle-pill {
+      width: 34px;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    .toggle-pill::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #9aa0b4;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
+    }
+
+    .toggle-pill.on {
+      background: rgba(124, 92, 255, 0.35);
+      border-color: var(--accent);
+    }
+
+    .toggle-pill.on::after {
+      transform: translateX(16px);
+      background: #ffffff;
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    /* Controls: Scrollable Selector */
+    .scrollable-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      padding: 2px 7px;
+      border-radius: var(--radius-sm);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      max-width: 165px;
+    }
+
+    .menu-item.active .scrollable-pill {
+      border-color: rgba(124, 92, 255, 0.45);
+      background: rgba(124, 92, 255, 0.14);
+    }
+
+    .scroll-arrow {
+      color: var(--accent-secondary);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .scroll-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Controls: Slider */
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slider-bar {
+      width: 68px;
+      height: 5px;
       background: rgba(255, 255, 255, 0.1);
       border-radius: 999px;
       overflow: hidden;
     }
 
-    .InjectionBarFill {
-      width: 0%;
+    .slider-fill {
       height: 100%;
-      background: #ffffff;
-      box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
-      transition: width 4.5s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    /* ================= MENU POSITIONER & WRAPPER ================= */
-    .MenuPositioner {
-      display: flex;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      padding: 2vw;
-      pointer-events: none;
-      justify-content: flex-start;
-      align-items: flex-start;
-      z-index: 1000;
-    }
-
-    .VWrapper {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      opacity: 1;
-      transform: translateX(0);
-      transition: opacity 0.22s ease, transform 0.22s ease;
-    }
-
-    .VWrapper.hidden {
-      opacity: 0;
-      transform: translateX(-1vw);
-    }
-
-    .VLeftElements {
-      width: 19.5vw;
-      background: var(--bg-dark);
-      border: 0.052vw solid var(--border-subtle);
-      border-radius: 0.45vw;
-      overflow: hidden;
-      box-shadow: 0 0.8vw 2.4vw rgba(0, 0, 0, 0.85);
-    }
-
-    /* Banner (Matched to 400x124 aspect ratio of okazakibanner.jpg) */
-    .VBanner {
-      width: 100%;
-      height: 6.05vw;
-      position: relative;
-      overflow: hidden;
-      background: #08080a;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-bottom: 0.052vw solid rgba(255, 255, 255, 0.14);
-    }
-
-    .VBanner img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
-      display: block;
-    }
-
-    /* Breadcrumb Path */
-    .VPathBar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0.35vw 0.75vw;
-      background: rgba(255, 255, 255, 0.04);
-      border-bottom: 0.052vw solid var(--border-subtle);
-      font-size: 0.65vw;
-      font-weight: 600;
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    /* Inner Layout (Scrollbar + Tabs) */
-    .VLeftInnerElements {
-      display: flex;
-      flex-direction: row;
-      padding: 0.45vw;
-      gap: 0.4vw;
-      position: relative;
-    }
-
-    .VScroll {
-      width: 0.65vw;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0.15vw 0;
-      color: var(--text-muted);
-    }
-
-    .PScrollIcon {
-      width: 0.65vw;
-      height: 0.65vw;
-      color: var(--accent);
-    }
-
-    .VSProgressWrapper {
-      width: 0.18vw;
-      flex: 1;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 999px;
-      margin: 0.2vw 0;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .VSProgress {
-      position: absolute;
-      left: 0;
-      width: 100%;
-      height: 30%;
-      top: 0%;
       background: var(--accent);
-      box-shadow: 0 0 0.25vw rgba(255, 255, 255, 0.65);
       border-radius: 999px;
-      transition: top 150ms ease, height 150ms ease;
     }
 
-    .PRightElements {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    /* Categories Header */
-    .PCategories {
-      display: none;
-      width: 100%;
-      height: 1.55vw;
-      background: rgba(255, 255, 255, 0.03);
-      border: 0.052vw solid var(--border-subtle);
-      border-radius: 0.3vw;
-      margin-bottom: 0.4vw;
-      overflow: hidden;
-    }
-
-    .PCategories.active-bar {
-      display: flex;
-    }
-
-    .PCategory {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.65vw;
-      font-weight: 600;
-      color: var(--text-muted);
-      transition: all 0.18s ease;
-      white-space: nowrap;
-      padding: 0 0.3vw;
-    }
-
-    .PCategory.active {
-      background: rgba(255, 255, 255, 0.16);
-      color: #fff;
-      box-shadow: inset 0 0 0.3vw rgba(255, 255, 255, 0.35);
-    }
-
-    /* Tabs Container */
-    .VTabs {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      max-height: 18.75vw; /* 12 items * 1.5625vw */
-      overflow: hidden;
-    }
-
-    .VHighlight {
-      position: absolute;
-      width: 100%;
-      top: 0vw;
-      height: 1.5625vw;
-      background: linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.1) 100%);
-      border: 0.052vw solid rgba(255, 255, 255, 0.55);
-      border-radius: 0.3083vw;
-      box-shadow: 0vw 0vw 0.25vw rgba(255, 255, 255, 0.25);
-      z-index: 0;
-      transition: top 140ms cubic-bezier(0.22, 1, 0.36, 1), height 120ms ease;
-      pointer-events: none;
-    }
-
-    .VTab {
-      position: relative;
-      z-index: 1;
-      height: 1.5625vw;
-      min-height: 1.5625vw;
-      padding: 0 0.55vw;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.72vw;
-      font-weight: 500;
-      color: rgba(255, 255, 255, 0.8);
-      border-radius: 0.3083vw;
-      transition: color 0.15s ease;
-    }
-
-    .VTab.Selected {
-      color: #ffffff;
-      font-weight: 600;
-    }
-
-    .VTLeft {
-      display: flex;
-      align-items: center;
-      gap: 0.4vw;
-      overflow: hidden;
-    }
-
-    .VTLeft i {
-      font-size: 0.82vw;
-      color: var(--accent);
-    }
-
-    .VTab.Selected .VTLeft i {
-      color: #fff;
-    }
-
-    .VTLabel {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .VOptions {
-      display: flex;
-      align-items: center;
-      gap: 0.45vw;
-    }
-
-    /* Divider */
-    .Divider {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 0.45vw;
-      opacity: 0.85;
-    }
-
-    .Divider .Left,
-    .Divider .Right {
-      flex: 1;
-      height: 0.052vw;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
-    }
-
-    .Divider .Label {
-      font-size: 0.62vw;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--accent);
-    }
-
-    /* Checkbox */
-    .Checkbox {
-      width: 0.82vw;
-      height: 0.82vw;
-      border-radius: 0.2vw;
-      border: 0.06vw solid rgba(255, 255, 255, 0.32);
-      background: rgba(0, 0, 0, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.15s ease;
-    }
-
-    .Checkbox.Checked {
-      border-color: #ffffff;
-      background: rgba(255, 255, 255, 0.18);
-    }
-
-    .Checkbox .Inside {
-      width: 0.44vw;
-      height: 0.44vw;
-      border-radius: 0.1vw;
-      background: #ffffff;
-      box-shadow: 0 0 0.25vw rgba(255, 255, 255, 0.8);
-      transform: scale(0);
-      transition: transform 0.15s ease;
-    }
-
-    .Checkbox.Checked .Inside {
-      transform: scale(1);
-    }
-
-    /* Scrollable Selector */
-    .Scrollable {
-      display: flex;
-      align-items: center;
-      gap: 0.3vw;
-      font-size: 0.68vw;
-      color: rgba(255, 255, 255, 0.92);
-      background: rgba(0, 0, 0, 0.38);
-      padding: 0.12vw 0.35vw;
-      border-radius: 0.22vw;
-      border: 0.05vw solid rgba(255, 255, 255, 0.1);
-    }
-
-    .Scrollable span {
-      max-width: 6.2vw;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .caret-icon {
-      font-size: 0.62vw;
-      color: var(--accent);
-    }
-
-    /* Slider */
-    .SliderWrapper {
-      display: flex;
-      align-items: center;
-      gap: 0.35vw;
-    }
-
-    .SliderVal {
-      font-size: 0.62vw;
-      color: var(--text-muted);
-      min-width: 1.4vw;
+    .slider-val {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      min-width: 26px;
       text-align: right;
     }
 
-    .Slider {
-      width: 4.5vw;
-      height: 0.28vw;
-      background: rgba(255, 255, 255, 0.16);
-      border-radius: 999px;
-      position: relative;
-      display: flex;
-      align-items: center;
+    /* Submenu Chevron & Lock */
+    .submenu-arrow {
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 700;
     }
 
-    .Slider .Progress {
-      height: 100%;
-      background: #ffffff;
-      border-radius: 999px;
-      position: relative;
-      box-shadow: 0 0 0.25vw rgba(255, 255, 255, 0.7);
+    .menu-item.active .submenu-arrow {
+      color: #ffffff;
     }
 
-    .Slider .Thumb {
-      width: 0.52vw;
-      height: 0.52vw;
-      border-radius: 50%;
-      background: #fff;
-      border: 0.08vw solid #111;
-      position: absolute;
-      right: -0.26vw;
-      top: 50%;
-      transform: translateY(-50%);
+    .lock-badge {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      color: var(--error);
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 1px 6px;
+      border-radius: 4px;
     }
 
     /* Footer */
-    .VFooter {
-      margin-top: 0.4vw;
-      padding: 0.38vw 0.55vw;
-      background: rgba(255, 255, 255, 0.03);
-      border-top: 0.052vw solid var(--border-subtle);
-      border-radius: 0.25vw;
+    .menu-footer {
+      padding: 10px 16px;
+      background: rgba(8, 9, 13, 0.82);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .footer-desc {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+      min-height: 16px;
+    }
+
+    .footer-meta {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.65vw;
+      font-size: 10.5px;
       color: var(--text-muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      padding-top: 6px;
     }
 
-    .FooterInfo {
-      display: flex;
-      align-items: center;
-      gap: 0.35vw;
-    }
-
-    .FooterDot {
-      width: 0.4vw;
-      height: 0.4vw;
-      border-radius: 50%;
-      background: #ffffff;
-      box-shadow: 0 0 0.3vw rgba(255, 255, 255, 0.85);
-    }
-
-    .VFooter .Name {
+    .footer-meta strong {
+      color: var(--text-secondary);
       font-weight: 600;
-      color: rgba(255, 255, 255, 0.85);
     }
 
-    .VFooter .Indicator {
-      font-weight: 600;
-      color: #ffffff;
-    }
-
-    /* Keybind Hint Box */
-    .VBind {
-      margin-top: 0.35vw;
-      padding: 0.32vw 0.55vw;
-      background: rgba(15, 15, 18, 0.9);
-      border: 0.052vw solid var(--border-subtle);
-      border-radius: 0.3vw;
+    /* ==================== KEYBOARD INPUT MODAL ==================== */
+    #keyboard-overlay {
+      position: fixed;
+      inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-    }
-
-    .PromptText {
-      display: flex;
-      align-items: center;
-      gap: 0.28vw;
-      font-size: 0.64vw;
-      color: var(--text-muted);
-    }
-
-    .KeyBindPart {
-      background: rgba(255, 255, 255, 0.12);
-      border: 0.05vw solid rgba(255, 255, 255, 0.45);
-      color: #fff;
-      padding: 0.08vw 0.32vw;
-      border-radius: 0.2vw;
-      font-weight: 600;
-    }
-
-    /* Description Box */
-    .VDesc {
-      margin-top: 0.45vw;
-      width: 19.5vw;
-      padding: 0.5vw 0.7vw;
-      background: var(--bg-dark);
-      border: 0.052vw solid var(--border-subtle);
-      border-left: 0.16vw solid #ffffff;
-      border-radius: 0.35vw;
-      font-size: 0.68vw;
-      color: rgba(255, 255, 255, 0.88);
-      box-shadow: 0 0.4vw 1.2vw rgba(0, 0, 0, 0.65);
+      background: rgba(4, 5, 8, 0.45);
       opacity: 0;
-      transition: opacity 180ms ease;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+      z-index: 800;
     }
 
-    .VDesc.visible {
+    #keyboard-overlay.visible {
       opacity: 1;
     }
 
-    /* ================= FREECAM OVERLAY ================= */
-    .Crosshair {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      width: 0.45vw;
-      height: 0.45vw;
-      transform: translate(-50%, -50%);
-      border-radius: 50%;
-      border: 0.1vw solid #ffffff;
-      box-shadow: 0 0 0.35vw rgba(255, 255, 255, 0.8);
-      pointer-events: none;
-      display: none;
-      z-index: 900;
+    .keyboard-card {
+      width: 420px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78), 0 0 32px rgba(124, 92, 255, 0.18);
+      transform: translateY(8px);
+      transition: transform 0.2s ease;
     }
 
-    .FCWrapper {
-      position: fixed;
-      bottom: 2.5vw;
-      left: 50%;
-      transform: translateX(-50%);
-      display: none;
-      flex-direction: row;
-      align-items: center;
-      gap: 0.45vw;
-      background: var(--bg-dark);
-      border: 0.052vw solid var(--border-subtle);
-      padding: 0.4vw 0.6vw;
-      border-radius: 0.4vw;
-      box-shadow: 0 0.5vw 1.5vw rgba(0, 0, 0, 0.8);
-      z-index: 900;
+    #keyboard-overlay.visible .keyboard-card {
+      transform: translateY(0);
     }
 
-    .FCWrapper.visible {
-      display: flex;
-    }
-
-    .FCWrapper .Option {
-      padding: 0.3vw 0.65vw;
-      font-size: 0.68vw;
-      font-weight: 600;
-      border-radius: 0.25vw;
-      color: var(--text-muted);
-      background: rgba(255, 255, 255, 0.03);
-      transition: all 0.15s ease;
-    }
-
-    .FCWrapper .Option.Selected {
-      color: #fff;
-      background: rgba(255, 255, 255, 0.2);
-      border: 0.05vw solid rgba(255, 255, 255, 0.6);
-      box-shadow: 0 0 0.4vw rgba(255, 255, 255, 0.25);
-    }
-
-    /* ================= KEYBOARD INPUT MODAL ================= */
-    .KeyboardModal {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%) scale(0.95);
-      width: 22vw;
-      background: var(--bg-panel);
-      border: 0.06vw solid rgba(255, 255, 255, 0.45);
-      border-radius: 0.45vw;
-      padding: 1vw 1.2vw;
-      box-shadow: 0 0 2vw rgba(0, 0, 0, 0.9), 0 0 1vw rgba(255, 255, 255, 0.12);
-      z-index: 2000;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.16s ease;
-    }
-
-    .KeyboardModal.visible {
-      opacity: 1;
-      transform: translate(-50%, -50%) scale(1);
-    }
-
-    .KeyboardTitle {
-      font-size: 0.78vw;
-      font-weight: 700;
-      color: #ffffff;
-      margin-bottom: 0.55vw;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .KeyboardBox {
-      width: 100%;
-      min-height: 2vw;
-      background: rgba(0, 0, 0, 0.55);
-      border: 0.052vw solid rgba(255, 255, 255, 0.18);
-      border-radius: 0.3vw;
-      padding: 0.45vw 0.65vw;
-      font-size: 0.8vw;
-      color: #fff;
+    .keyboard-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      margin-bottom: 12px;
     }
 
-    .KeyboardCursor {
+    .keyboard-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .keyboard-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--accent-secondary);
+      background: rgba(124, 92, 255, 0.15);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .keyboard-input-box {
+      width: 100%;
+      min-height: 42px;
+      padding: 10px 14px;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .cursor-blink {
       display: inline-block;
-      width: 0.08vw;
-      height: 0.9vw;
-      background: #ffffff;
-      margin-left: 0.15vw;
-      animation: blink 1s infinite;
+      width: 2px;
+      height: 16px;
+      background: var(--accent);
+      margin-left: 2px;
+      animation: blink 1s step-end infinite;
     }
 
     @keyframes blink {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0; }
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
     }
 
-    .KeyboardHint {
-      margin-top: 0.45vw;
-      font-size: 0.62vw;
-      color: var(--text-muted);
-      text-align: right;
+    .keyboard-hints {
+      display: flex;
+      justify-content: flex-end;
+      gap: 14px;
+      font-size: 11px;
+      color: var(--text-secondary);
     }
 
-    /* ================= SPECTATORS LIST ================= */
-    .SpectatorsWrapper {
+    .keycap {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: #ffffff;
+      margin-right: 4px;
+    }
+
+    /* ==================== NOTIFICATIONS ==================== */
+    #notifications-container {
       position: fixed;
-      top: 2vw;
-      right: 2vw;
-      width: 14vw;
-      background: var(--bg-dark);
-      border: 0.052vw solid var(--border-subtle);
-      border-radius: 0.4vw;
-      overflow: hidden;
-      display: none;
+      top: 24px;
+      right: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 330px;
+      pointer-events: none;
       z-index: 950;
     }
 
-    .SpectatorsWrapper.visible {
-      display: block;
+    .toast {
+      position: relative;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      animation: toastIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    .SpecHeader {
-      padding: 0.45vw 0.65vw;
-      background: rgba(255, 255, 255, 0.08);
-      border-bottom: 0.052vw solid var(--border-subtle);
-      font-size: 0.7vw;
+    .toast.success { border-left-color: var(--success); }
+    .toast.error   { border-left-color: var(--error); }
+    .toast.info    { border-left-color: var(--info); }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(24px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes toastOut {
+      from { opacity: 1; transform: translateX(0); }
+      to   { opacity: 0; transform: translateX(24px); }
+    }
+
+    .toast-title {
+      font-size: 12.5px;
       font-weight: 700;
       color: #ffffff;
+      margin-bottom: 3px;
+    }
+
+    .toast-desc {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    .toast-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 2px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.25);
+      transform-origin: left;
+    }
+
+    .toast.success .toast-bar { background: var(--success); }
+    .toast.error .toast-bar   { background: var(--error); }
+    .toast.info .toast-bar    { background: var(--info); }
+
+    /* ==================== FREECAM HUD ==================== */
+    #freecam-hud {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--bg-primary);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-lg);
+      padding: 10px 18px;
       display: flex;
       align-items: center;
-      gap: 0.35vw;
-    }
-
-    .SpecList {
-      padding: 0.4vw 0.65vw;
-      display: flex;
-      flex-direction: column;
-      gap: 0.25vw;
-      font-size: 0.66vw;
-    }
-
-    .SpecItem {
-      display: flex;
-      justify-content: space-between;
-      color: rgba(255, 255, 255, 0.85);
-    }
-
-    /* ================= KEYBINDS HUD ================= */
-    .KBLWrapper {
-      position: fixed;
-      bottom: 2vw;
-      right: 2vw;
-      width: 14vw;
-      background: var(--bg-dark);
-      border: 0.052vw solid var(--border-subtle);
-      border-radius: 0.4vw;
-      padding: 0.45vw 0.65vw;
+      gap: 16px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
       opacity: 0;
-      transition: opacity 0.3s ease;
-      z-index: 900;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.22s ease;
+      z-index: 600;
     }
 
-    .KBLWrapper.visible {
+    #freecam-hud.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .freecam-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-secondary);
+      background: rgba(124, 92, 255, 0.16);
+      padding: 4px 9px;
+      border-radius: var(--radius-sm);
+      letter-spacing: 0.08em;
+    }
+
+    .freecam-items {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .freecam-items span strong {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    /* ==================== SPECTATOR LIST ==================== */
+    #spectator-panel {
+      position: fixed;
+      top: 24px;
+      left: 24px;
+      width: 240px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 550;
+    }
+
+    #spectator-panel.visible {
       opacity: 1;
     }
 
-    .KBLWrapper .Header {
+    .spec-header {
       display: flex;
       align-items: center;
-      gap: 0.35vw;
-      font-size: 0.7vw;
-      font-weight: 700;
-      color: #ffffff;
-      padding-bottom: 0.3vw;
-      border-bottom: 0.052vw solid var(--border-subtle);
-      margin-bottom: 0.3vw;
-    }
-
-    .Keybinds {
-      display: flex;
-      flex-direction: column;
-      gap: 0.25vw;
-      font-size: 0.65vw;
-    }
-
-    .KeybindRow {
-      display: flex;
       justify-content: space-between;
-      color: rgba(255, 255, 255, 0.85);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-secondary);
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
     }
 
-    /* ================= NOTIFICATIONS ================= */
-    .NotificationsWrapper {
-      position: fixed;
-      top: 2vw;
-      right: 2vw;
+    .spec-list {
       display: flex;
       flex-direction: column;
-      gap: 0.45vw;
-      z-index: 3000;
-      pointer-events: none;
+      gap: 6px;
+      font-size: 12px;
     }
 
-    .NotifCard {
-      width: 17.5vw;
-      background: var(--bg-panel);
-      border: 0.052vw solid var(--border-subtle);
-      border-left: 0.2vw solid #ffffff;
-      border-radius: 0.35vw;
-      padding: 0.55vw 0.75vw;
-      box-shadow: 0 0.5vw 1.5vw rgba(0, 0, 0, 0.85);
-      animation: slideIn 0.22s ease forwards;
+    .spec-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text-primary);
     }
 
-    .NotifCard.error { border-left-color: #ff4d6d; }
-    .NotifCard.success { border-left-color: #38e58c; }
-    .NotifCard.info { border-left-color: #ffffff; }
-
-    .NotifTitle {
-      font-size: 0.72vw;
-      font-weight: 700;
-      color: #fff;
-      margin-bottom: 0.15vw;
-    }
-
-    .NotifDesc {
-      font-size: 0.65vw;
-      color: var(--text-muted);
-    }
-
-    @keyframes slideIn {
-      from { opacity: 0; transform: translateX(1.5vw); }
-      to { opacity: 1; transform: translateX(0); }
+    .spec-dist {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
     }
   </style>
 </head>
 <body>
-  <div id="root">
-    <!-- Injection Loader -->
-    <div id="injectionOverlay" class="InjectionOverlay">
-      <div class="InjectionBox">
-        <div class="InjectionTitle">OKAZAKI DANCE</div>
-        <div class="InjectionSub">Initializing &amp; Injecting Menu...</div>
-        <div class="InjectionBarBg">
-          <div id="injectionBarFill" class="InjectionBarFill"></div>
+
+  <!-- Injection Splash -->
+  <div id="injection-overlay">
+    <div class="injection-card">
+      <div class="injection-top">
+        <div class="injection-brand">
+          <div class="brand-dot"></div>
+          <div class="injection-title">DANCE</div>
+        </div>
+        <div class="injection-version">v1.1</div>
+      </div>
+      <div class="injection-status" id="injection-status">Initializing DUI environment...</div>
+      <div class="progress-track">
+        <div class="progress-fill" id="injection-progress"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Menu -->
+  <div id="menu-wrapper">
+    <div class="menu-shell">
+      <div class="menu-banner">
+        <div class="banner-left">
+          <div class="banner-logo">DANCE</div>
+          <div class="banner-sub" id="banner-subtitle">LUA EXECUTOR MENU</div>
+        </div>
+        <div class="banner-badge">v1.1</div>
+      </div>
+
+      <div class="menu-subbar">
+        <div class="breadcrumb" id="breadcrumb">
+          <span class="crumb-active">Home</span>
+        </div>
+        <div class="item-counter" id="item-counter">0 / 0</div>
+      </div>
+
+      <div class="category-bar" id="category-bar"></div>
+
+      <div class="elements-viewport" id="elements-list"></div>
+
+      <div class="menu-footer">
+        <div class="footer-desc" id="footer-desc">Select an option using Arrow keys and Enter.</div>
+        <div class="footer-meta">
+          <span>User: <strong id="meta-username">DanceBypass</strong></span>
+          <span>Expires: <strong id="meta-expiration">N/A</strong></span>
         </div>
       </div>
     </div>
+  </div>
 
-    <!-- Freecam Crosshair & Mode Bar -->
-    <div id="crosshair" class="Crosshair"></div>
-    <div id="fcWrapper" class="FCWrapper"></div>
-
-    <!-- Main Menu Container -->
-    <div class="MenuPositioner">
-      <div id="vWrapper" class="VWrapper">
-        <div class="VLeftElements">
-          <!-- Custom Okazaki Dance Banner -->
-          <div class="VBanner">
-            <img src="okazakibanner.jpg" alt="Okazaki Dance Banner" />
-          </div>
-
-          <!-- Breadcrumb Path -->
-          <div class="VPathBar">
-            <span id="pathText">Self Options</span>
-            <span id="userHeader">DanceBypass</span>
-          </div>
-
-          <!-- Inner Elements -->
-          <div class="VLeftInnerElements">
-            <!-- Scrollbar -->
-            <div class="VScroll">
-              <svg class="Icon PScrollIcon" viewBox="0 0 24 24">
-                <path fill="currentColor" d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6l-6 6z"></path>
-              </svg>
-              <div class="VSProgressWrapper">
-                <div id="scrollThumb" class="VSProgress"></div>
-              </div>
-              <svg class="Icon PScrollIcon" viewBox="0 0 24 24">
-                <path fill="currentColor" d="M7.41 8.58L12 13.17l4.59-4.59L18 10l-6 6l-6-6z"></path>
-              </svg>
-            </div>
-
-            <!-- Categories, Tabs, Footer -->
-            <div class="PRightElements">
-              <div id="pCategories" class="PCategories"></div>
-
-              <div id="vTabs" class="VTabs">
-                <div id="vHighlight" class="VHighlight"></div>
-              </div>
-
-              <div class="VFooter">
-                <div class="FooterInfo">
-                  <div class="FooterDot"></div>
-                  <span id="footerName" class="Name">Okazaki Dance | Exp: N/A</span>
-                </div>
-                <span id="footerIndicator" class="Indicator">1/7</span>
-              </div>
-
-              <div class="VBind">
-                <div class="PromptText">
-                  <span class="TextPart">Press</span>
-                  <span class="KeyBindPart">PageDown</span>
-                  <span class="TextPart">to set a keybind</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Description Box -->
-        <div id="vDesc" class="VDesc">
-          <span id="vDescText"></span>
-        </div>
+  <!-- Keyboard Input Modal -->
+  <div id="keyboard-overlay">
+    <div class="keyboard-card">
+      <div class="keyboard-header">
+        <div class="keyboard-title" id="keyboard-title">Input</div>
+        <div class="keyboard-tag">KEYBOARD</div>
+      </div>
+      <div class="keyboard-input-box">
+        <span id="keyboard-value"></span><span class="cursor-blink"></span>
+      </div>
+      <div class="keyboard-hints">
+        <span><span class="keycap">ENTER</span>Confirm</span>
+        <span><span class="keycap">ESC</span>Cancel</span>
       </div>
     </div>
+  </div>
 
-    <!-- Keyboard Input Modal -->
-    <div id="keyboardModal" class="KeyboardModal">
-      <div id="keyboardTitle" class="KeyboardTitle">Input</div>
-      <div class="KeyboardBox">
-        <div><span id="keyboardValue"></span><span class="KeyboardCursor"></span></div>
-      </div>
-      <div class="KeyboardHint">ENTER to confirm &bull; ESC to cancel</div>
+  <!-- Notifications Stack -->
+  <div id="notifications-container"></div>
+
+  <!-- Freecam Overlay -->
+  <div id="freecam-hud">
+    <div class="freecam-badge">FREECAM</div>
+    <div class="freecam-items">
+      <span>Move: <strong>WASD</strong></span>
+      <span>Boost: <strong>SHIFT</strong></span>
+      <span>Height: <strong>SPACE / CTRL</strong></span>
+      <span id="fc-weapon">Weapon: <strong>WEAPON_APPISTOL</strong></span>
+      <span id="fc-vehicle">Vehicle: <strong>Adder</strong></span>
+      <span id="fc-map">Map: <strong>City</strong></span>
+      <span id="fc-object">Object: <strong>Big Tires</strong></span>
     </div>
+  </div>
 
-    <!-- Spectators List -->
-    <div id="spectatorsWrapper" class="SpectatorsWrapper">
-      <div class="SpecHeader"><i class="ph ph-eye"></i> <span>Spectators</span></div>
-      <div id="specList" class="SpecList"></div>
+  <!-- Spectator List Overlay -->
+  <div id="spectator-panel">
+    <div class="spec-header">
+      <span>Spectators</span>
+      <span id="spec-count">0</span>
     </div>
-
-    <!-- Keybinds HUD -->
-    <div id="kblWrapper" class="KBLWrapper">
-      <div class="Header">
-        <svg class="Icon" width="14" height="14" viewBox="0 0 24 24">
-          <path d="M4 8h16v8H4z" fill="currentColor"></path>
-        </svg>
-        <span>Keybinds</span>
-      </div>
-      <div id="keybindsList" class="Keybinds"></div>
-    </div>
-
-    <!-- Notifications -->
-    <div id="notificationsWrapper" class="NotificationsWrapper"></div>
+    <div class="spec-list" id="spec-list"></div>
   </div>
 
   <script>
-    const MAX_VISIBLE_ITEMS = 12;
-    const ITEM_HEIGHT_VW = 1.5625;
-
-    // Default initial state so the UI is immediately visible when opened directly in a browser
     const state = {
-      visible: true,
-      elements: [
-        { type: 'scrollable', label: 'Revive', value: 1, values: ['Script', 'Native'], desc: 'This will attempt to revive you.' },
-        { type: 'button', label: 'Heal', desc: 'This will refill your health to the maximum value.' },
-        { type: 'button', label: 'Armor', desc: 'This will refill your armour to the maximum value.' },
-        { type: 'checkbox', label: 'Godmode', checked: false, desc: 'This will give your player godmode.' },
-        { type: 'divider', label: 'Movement' },
-        { type: 'checkbox', label: 'Noclip', checked: false, desc: 'Fly freely around the map.' },
-        { type: 'checkbox', label: 'Freecam', checked: false, desc: 'Detach your camera from your character.' }
-      ],
+      visible: false,
+      elements: [],
       index: 0,
-      scrollOffset: 0,
-      categories: [
-        { label: 'Player' },
-        { label: 'Miscellaneous' },
-        { label: 'Wardrobe' }
-      ],
+      path: [],
+      categories: null,
       categoryIndex: 0,
-      path: ['Self Options'],
       username: 'DanceBypass',
-      expiration: 'N/A',
-      freecamOptions: [
-        'Default',
-        'Teleport',
-        'Shoot Weapon',
-        'Shoot Vehicle',
-        'Map Destroyer',
-        'Spawn Object',
-        'Helicopter Attack'
-      ],
-      freecamIndex: 0
+      expiration: 'N/A'
     };
+
+    const FREECAM_WEAPONS = [
+      'WEAPON_APPISTOL', 'WEAPON_PISTOL', 'WEAPON_SMG',
+      'WEAPON_ASSAULTRIFLE', 'WEAPON_RPG', 'WEAPON_PERMKILL', 'WEAPON_AIRSTRIKE_ROCKET'
+    ];
+    const FREECAM_VEHICLES = ['Adder', 'Zentorno', 'Comet', 'Banshee', 'Trash', 'Dump'];
+    const FREECAM_MAPS = [
+      'City', 'Docks', 'Playa Vista', 'Mountain', 'Pink Cage',
+      'Vespucci', 'Mega Mall', 'Platform', 'Big Ring', 'Tube',
+      'Dessert', 'Goal', 'Big Statue 2', 'House'
+    ];
+    const FREECAM_OBJECTS = [
+      'Big Tires', 'Dome', 'Black Surface', 'Spinning Object', 'Arena Fire',
+      'Landmine', 'Big Wheels', 'Cnt Arena', 'Arena Skull', 'Arena Bomb', 'Waste Rims'
+    ];
 
     const dom = {
-      injectionOverlay: document.getElementById('injectionOverlay'),
-      injectionBarFill: document.getElementById('injectionBarFill'),
-      vWrapper: document.getElementById('vWrapper'),
-      pCategories: document.getElementById('pCategories'),
-      vTabs: document.getElementById('vTabs'),
-      vHighlight: document.getElementById('vHighlight'),
-      scrollThumb: document.getElementById('scrollThumb'),
-      pathText: document.getElementById('pathText'),
-      userHeader: document.getElementById('userHeader'),
-      footerName: document.getElementById('footerName'),
-      footerIndicator: document.getElementById('footerIndicator'),
-      vDesc: document.getElementById('vDesc'),
-      vDescText: document.getElementById('vDescText'),
-      keyboardModal: document.getElementById('keyboardModal'),
-      keyboardTitle: document.getElementById('keyboardTitle'),
-      keyboardValue: document.getElementById('keyboardValue'),
-      notificationsWrapper: document.getElementById('notificationsWrapper'),
-      crosshair: document.getElementById('crosshair'),
-      fcWrapper: document.getElementById('fcWrapper'),
-      spectatorsWrapper: document.getElementById('spectatorsWrapper'),
-      specList: document.getElementById('specList'),
-      kblWrapper: document.getElementById('kblWrapper'),
-      keybindsList: document.getElementById('keybindsList')
+      injectionOverlay: document.getElementById('injection-overlay'),
+      injectionStatus: document.getElementById('injection-status'),
+      injectionProgress: document.getElementById('injection-progress'),
+      menuWrapper: document.getElementById('menu-wrapper'),
+      breadcrumb: document.getElementById('breadcrumb'),
+      itemCounter: document.getElementById('item-counter'),
+      categoryBar: document.getElementById('category-bar'),
+      elementsList: document.getElementById('elements-list'),
+      footerDesc: document.getElementById('footer-desc'),
+      metaUsername: document.getElementById('meta-username'),
+      metaExpiration: document.getElementById('meta-expiration'),
+      keyboardOverlay: document.getElementById('keyboard-overlay'),
+      keyboardTitle: document.getElementById('keyboard-title'),
+      keyboardValue: document.getElementById('keyboard-value'),
+      notifications: document.getElementById('notifications-container'),
+      freecamHud: document.getElementById('freecam-hud'),
+      fcWeapon: document.getElementById('fc-weapon'),
+      fcVehicle: document.getElementById('fc-vehicle'),
+      fcMap: document.getElementById('fc-map'),
+      fcObject: document.getElementById('fc-object'),
+      spectatorPanel: document.getElementById('spectator-panel'),
+      specCount: document.getElementById('spec-count'),
+      specList: document.getElementById('spec-list')
     };
 
-    function renderCategories() {
-      if (!state.categories || state.categories.length === 0) {
-        dom.pCategories.classList.remove('active-bar');
-        dom.pCategories.innerHTML = '';
-        return;
-      }
+    /* ==================== INJECTION SEQUENCE ==================== */
+    let injectionTimers = [];
+    function runInjectionSequence() {
+      injectionTimers.forEach(clearTimeout);
+      injectionTimers = [];
 
-      dom.pCategories.classList.add('active-bar');
-      dom.pCategories.innerHTML = state.categories
-        .map((cat, idx) => {
-          const activeClass = idx === state.categoryIndex ? 'active' : '';
-          return `<div class="PCategory ${activeClass}"><span>${escapeHtml(cat.label || '')}</span></div>`;
-        })
-        .join('');
-    }
+      dom.injectionOverlay.classList.add('active');
+      dom.injectionProgress.style.width = '10%';
+      dom.injectionStatus.textContent = 'Initializing DUI environment...';
 
-    function computeScrollWindow() {
-      const total = state.elements.length;
-      if (total <= MAX_VISIBLE_ITEMS) {
-        state.scrollOffset = 0;
-        return;
-      }
-      if (state.index < state.scrollOffset) {
-        state.scrollOffset = state.index;
-      } else if (state.index >= state.scrollOffset + MAX_VISIBLE_ITEMS) {
-        state.scrollOffset = state.index - MAX_VISIBLE_ITEMS + 1;
-      }
-      const maxOffset = Math.max(0, total - MAX_VISIBLE_ITEMS);
-      state.scrollOffset = Math.max(0, Math.min(state.scrollOffset, maxOffset));
-    }
+      const steps = [
+        { t: 900,  p: '38%', text: 'Hooking native handlers...' },
+        { t: 2100, p: '72%', text: 'Authenticating session key...' },
+        { t: 3300, p: '100%', text: 'Ready! Press [H] to toggle menu.' },
+        { t: 4300, hide: true }
+      ];
 
-    function renderTabs() {
-      Array.from(dom.vTabs.querySelectorAll('.VTab')).forEach((el) => el.remove());
-
-      const total = state.elements.length;
-      if (total === 0) {
-        dom.vHighlight.style.display = 'none';
-        dom.footerIndicator.textContent = '0/0';
-        dom.vDesc.classList.remove('visible');
-        return;
-      }
-
-      computeScrollWindow();
-
-      const visibleSlice = state.elements.slice(
-        state.scrollOffset,
-        state.scrollOffset + MAX_VISIBLE_ITEMS
-      );
-
-      visibleSlice.forEach((item, sliceIdx) => {
-        const realIdx = state.scrollOffset + sliceIdx;
-        const isSelected = realIdx === state.index;
-        const tab = document.createElement('div');
-        tab.className = 'VTab' + (isSelected ? ' Selected' : '');
-
-        if (item.type === 'divider') {
-          tab.innerHTML = `
-            <div class="Divider">
-              <div class="Left"></div>
-              <span class="Label">${escapeHtml(item.label || '')}</span>
-              <div class="Right"></div>
-            </div>
-          `;
-        } else {
-          const iconHtml = item.icon ? `<i class="${escapeHtml(item.icon)}"></i>` : '';
-          let rightHtml = '';
-
-          if (item.type === 'subMenu') {
-            rightHtml = `<i class="ph ph-caret-right caret-icon"></i>`;
-          } else if (item.type === 'checkbox') {
-            const checkedClass = item.checked ? 'Checked' : '';
-            rightHtml = `<div class="Checkbox ${checkedClass}"><div class="Inside"></div></div>`;
-          } else if (item.type === 'scrollable' || item.type === 'scrollable-checkbox') {
-            const values = Array.isArray(item.values) ? item.values : [];
-            const valIdx = Math.max(0, Math.min((item.value || 1) - 1, values.length - 1));
-            const currentVal = values[valIdx] !== undefined ? values[valIdx] : '';
-            const checkboxHtml =
-              item.type === 'scrollable-checkbox'
-                ? `<div class="Checkbox ${item.checked ? 'Checked' : ''}"><div class="Inside"></div></div>`
-                : '';
-
-            rightHtml = `
-              <div class="VOptions">
-                <div class="Scrollable">
-                  <i class="ph ph-caret-left caret-icon"></i>
-                  <span>${escapeHtml(String(currentVal))}</span>
-                  <i class="ph ph-caret-right caret-icon"></i>
-                </div>
-                ${checkboxHtml}
-              </div>
-            `;
-          } else if (item.type === 'slider' || item.type === 'slider-checkbox') {
-            const min = item.min !== undefined ? item.min : 0;
-            const max = item.max !== undefined ? item.max : 100;
-            const val = item.value !== undefined ? item.value : min;
-            const pct = max > min ? Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100)) : 0;
-            const checkboxHtml =
-              item.type === 'slider-checkbox'
-                ? `<div class="Checkbox ${item.checked ? 'Checked' : ''}"><div class="Inside"></div></div>`
-                : '';
-
-            rightHtml = `
-              <div class="VOptions">
-                <div class="SliderWrapper">
-                  <span class="SliderVal">${val}</span>
-                  <div class="Slider">
-                    <div class="Progress" style="width: ${pct}%;"><div class="Thumb"></div></div>
-                  </div>
-                </div>
-                ${checkboxHtml}
-              </div>
-            `;
+      steps.forEach(step => {
+        const id = setTimeout(() => {
+          if (step.hide) {
+            dom.injectionOverlay.classList.remove('active');
+          } else {
+            dom.injectionProgress.style.width = step.p;
+            dom.injectionStatus.textContent = step.text;
           }
+        }, step.t);
+        injectionTimers.push(id);
+      });
+    }
 
-          tab.innerHTML = `
-            <div class="VTLeft">
-              ${iconHtml}
-              <span class="VTLabel">${escapeHtml(item.label || '')}</span>
-            </div>
-            ${rightHtml}
-          `;
+    /* ==================== RENDERING ==================== */
+    function renderBreadcrumb() {
+      const crumbs = ['Home', ...(Array.isArray(state.path) ? state.path : [])];
+      dom.breadcrumb.innerHTML = crumbs.map((label, idx) => {
+        const isLast = idx === crumbs.length - 1;
+        const sep = idx > 0 ? '<span class="crumb-sep">/</span>' : '';
+        return `${sep}<span class="${isLast ? 'crumb-active' : ''}">${escapeHtml(label)}</span>`;
+      }).join('');
+    }
+
+    function renderCategories() {
+      if (Array.isArray(state.categories) && state.categories.length > 0) {
+        dom.categoryBar.classList.add('has-categories');
+        dom.categoryBar.innerHTML = state.categories.map((cat, idx) => {
+          const active = idx === state.categoryIndex ? 'active' : '';
+          return `<div class="category-tab ${active}">${escapeHtml(cat.label || 'Tab')}</div>`;
+        }).join('');
+
+        const activeTab = dom.categoryBar.querySelector('.category-tab.active');
+        if (activeTab) {
+          activeTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+      } else {
+        dom.categoryBar.classList.remove('has-categories');
+        dom.categoryBar.innerHTML = '';
+      }
+    }
+
+    function getDefaultIcon(type) {
+      switch (type) {
+        case 'subMenu': return 'ph ph-folder-simple';
+        case 'checkbox': return 'ph ph-check-square';
+        case 'scrollable': return 'ph ph-arrows-left-right';
+        case 'scrollable-checkbox': return 'ph ph-sliders-horizontal';
+        case 'slider':
+        case 'slider-checkbox': return 'ph ph-faders';
+        default: return 'ph ph-caret-right';
+      }
+    }
+
+    function renderElements() {
+      const items = Array.isArray(state.elements) ? state.elements : [];
+
+      if (items.length === 0) {
+        dom.elementsList.innerHTML = `<div class="menu-item"><div class="item-left"><span class="item-label" style="color:var(--text-muted)">No options available</span></div></div>`;
+        dom.itemCounter.textContent = '0 / 0';
+        dom.footerDesc.textContent = 'No items in current menu.';
+        return;
+      }
+
+      dom.elementsList.innerHTML = items.map((el, idx) => {
+        if (el.type === 'divider') {
+          return `<div class="menu-divider">${escapeHtml(el.label || '')}</div>`;
         }
 
-        dom.vTabs.appendChild(tab);
-      });
+        const isActive = idx === state.index;
+        const isLocked = Boolean(el.locked);
+        const iconClass = (el.icon && el.icon.trim() !== '') ? el.icon : getDefaultIcon(el.type);
+        const isChecked = typeof el.checked === 'boolean' ? el.checked : Boolean(el.value);
 
-      updateHighlightAndMeta();
+        let rightHtml = '';
+
+        if (isLocked) {
+          rightHtml += `<span class="lock-badge">LOCKED</span>`;
+        }
+
+        if (el.type === 'subMenu') {
+          rightHtml += `<span class="submenu-arrow">&rsaquo;</span>`;
+        } else if (el.type === 'checkbox') {
+          rightHtml += `<div class="toggle-pill ${isChecked ? 'on' : ''}"></div>`;
+        } else if (el.type === 'scrollable') {
+          const vals = Array.isArray(el.values) ? el.values : [];
+          const valIdx = Math.max(0, Math.min(vals.length - 1, (el.value || 1) - 1));
+          const displayVal = vals.length > 0 ? vals[valIdx] : 'None';
+          rightHtml += `
+            <div class="scrollable-pill">
+              <span class="scroll-arrow">&lsaquo;</span>
+              <span class="scroll-text">${escapeHtml(String(displayVal))}</span>
+              <span class="scroll-arrow">&rsaquo;</span>
+            </div>`;
+        } else if (el.type === 'scrollable-checkbox') {
+          const vals = Array.isArray(el.values) ? el.values : [];
+          const valIdx = Math.max(0, Math.min(vals.length - 1, (el.value || 1) - 1));
+          const displayVal = vals.length > 0 ? vals[valIdx] : 'None';
+          rightHtml += `
+            <div class="scrollable-pill">
+              <span class="scroll-arrow">&lsaquo;</span>
+              <span class="scroll-text">${escapeHtml(String(displayVal))}</span>
+              <span class="scroll-arrow">&rsaquo;</span>
+            </div>
+            <div class="toggle-pill ${isChecked ? 'on' : ''}"></div>`;
+        } else if (el.type === 'slider' || el.type === 'slider-checkbox') {
+          const min = typeof el.min === 'number' ? el.min : 0;
+          const max = typeof el.max === 'number' ? el.max : 100;
+          const val = typeof el.value === 'number' ? el.value : min;
+          const pct = max > min ? Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100)) : 0;
+          rightHtml += `
+            <div class="slider-wrap">
+              <div class="slider-bar"><div class="slider-fill" style="width:${pct}%"></div></div>
+              <span class="slider-val">${val}</span>
+            </div>`;
+          if (el.type === 'slider-checkbox') {
+            rightHtml += `<div class="toggle-pill ${isChecked ? 'on' : ''}"></div>`;
+          }
+        }
+
+        return `
+          <div class="menu-item ${isActive ? 'active' : ''} ${isLocked ? 'locked' : ''}" data-index="${idx}">
+            <div class="item-left">
+              <div class="item-icon"><i class="${escapeHtml(iconClass)}"></i></div>
+              <div class="item-label">${escapeHtml(el.label || 'Option')}</div>
+            </div>
+            <div class="item-right">${rightHtml}</div>
+          </div>`;
+      }).join('');
+
+      updateSelectionVisuals();
     }
 
-    function updateHighlightAndMeta() {
-      const total = state.elements.length;
-      if (total === 0) return;
+    function updateSelectionVisuals() {
+      const items = state.elements || [];
+      const rowNodes = dom.elementsList.querySelectorAll('.menu-item');
 
-      const currentItem = state.elements[state.index];
-      if (!currentItem || currentItem.type === 'divider') {
-        dom.vHighlight.style.display = 'none';
-      } else {
-        dom.vHighlight.style.display = 'block';
-        const visualRow = state.index - state.scrollOffset;
-        dom.vHighlight.style.top = `${visualRow * ITEM_HEIGHT_VW}vw`;
-      }
-
-      const tabNodes = dom.vTabs.querySelectorAll('.VTab');
-      tabNodes.forEach((node, sliceIdx) => {
-        const realIdx = state.scrollOffset + sliceIdx;
-        node.classList.toggle('Selected', realIdx === state.index);
+      rowNodes.forEach(node => {
+        const idx = Number(node.getAttribute('data-index'));
+        if (idx === state.index) {
+          node.classList.add('active');
+          node.scrollIntoView({ block: 'nearest' });
+        } else {
+          node.classList.remove('active');
+        }
       });
 
-      if (total <= MAX_VISIBLE_ITEMS) {
-        dom.scrollThumb.style.height = '100%';
-        dom.scrollThumb.style.top = '0%';
+      const selectableCount = items.filter(i => i.type !== 'divider').length;
+      const currentSelectablePos = items
+        .slice(0, state.index + 1)
+        .filter(i => i.type !== 'divider').length;
+
+      dom.itemCounter.textContent = `${selectableCount > 0 ? currentSelectablePos : 0} / ${selectableCount}`;
+
+      const activeItem = items[state.index];
+      if (activeItem && activeItem.desc) {
+        dom.footerDesc.textContent = activeItem.desc;
+      } else if (activeItem && activeItem.type === 'subMenu') {
+        dom.footerDesc.textContent = `Open ${activeItem.label} submenu.`;
       } else {
-        const thumbHeight = Math.max(12, (MAX_VISIBLE_ITEMS / total) * 100);
-        const maxTop = 100 - thumbHeight;
-        const progress = state.index / (total - 1);
-        dom.scrollThumb.style.height = `${thumbHeight}%`;
-        dom.scrollThumb.style.top = `${progress * maxTop}%`;
-      }
-
-      dom.footerIndicator.textContent = `${state.index + 1}/${total}`;
-
-      const pathStr = state.path && state.path.length > 0 ? state.path.join(' / ') : 'Main Menu';
-      dom.pathText.textContent = pathStr;
-
-      if (currentItem && currentItem.desc) {
-        dom.vDescText.textContent = currentItem.desc;
-        dom.vDesc.classList.add('visible');
-      } else {
-        dom.vDesc.classList.remove('visible');
+        dom.footerDesc.textContent = 'Navigate with Arrow keys, Enter to select, Backspace to return.';
       }
     }
 
-    function showNotification(type, title, desc, duration = 3000) {
-      const card = document.createElement('div');
-      card.className = `NotifCard ${type || 'info'}`;
-      card.innerHTML = `
-        <div class="NotifTitle">${escapeHtml(title || 'Okazaki Dance')}</div>
-        <div class="NotifDesc">${escapeHtml(desc || '')}</div>
+    function renderAll() {
+      dom.metaUsername.textContent = state.username || 'DanceBypass';
+      dom.metaExpiration.textContent = state.expiration || 'N/A';
+      renderBreadcrumb();
+      renderCategories();
+      renderElements();
+
+      if (state.visible) {
+        dom.menuWrapper.classList.add('visible');
+      } else {
+        dom.menuWrapper.classList.remove('visible');
+      }
+    }
+
+    /* ==================== NOTIFICATIONS ==================== */
+    function showNotification(type, title, desc, duration) {
+      // Handle occasional swapped argument order in Lua calls
+      const validTypes = ['success', 'error', 'info'];
+      let finalType = type;
+      let finalTitle = title;
+      let finalDesc = desc;
+      let finalDuration = typeof duration === 'number' ? duration : 3000;
+
+      if (!validTypes.includes(type) && validTypes.includes(title)) {
+        finalDesc = type;
+        finalType = title;
+        finalTitle = 'Dance';
+      } else if (!validTypes.includes(type) && validTypes.includes(desc)) {
+        finalTitle = type;
+        finalDesc = title;
+        finalType = desc;
+      }
+
+      if (!validTypes.includes(finalType)) finalType = 'info';
+
+      const toast = document.createElement('div');
+      toast.className = `toast ${finalType}`;
+      toast.innerHTML = `
+        <div class="toast-title">${escapeHtml(finalTitle || 'Dance')}</div>
+        ${finalDesc ? `<div class="toast-desc">${escapeHtml(finalDesc)}</div>` : ''}
+        <div class="toast-bar"></div>
       `;
-      dom.notificationsWrapper.appendChild(card);
+
+      dom.notifications.appendChild(toast);
+
+      const bar = toast.querySelector('.toast-bar');
+      bar.style.transition = `transform ${finalDuration}ms linear`;
+      requestAnimationFrame(() => {
+        bar.style.transform = 'scaleX(0)';
+      });
 
       setTimeout(() => {
-        card.style.opacity = '0';
-        card.style.transform = 'translateX(1vw)';
-        card.style.transition = 'all 0.2s ease';
-        setTimeout(() => card.remove(), 220);
-      }, duration);
+        toast.style.animation = 'toastOut 0.22s ease forwards';
+        setTimeout(() => toast.remove(), 220);
+      }, finalDuration);
     }
 
-    function renderFreecam(visible, activeIdx = 0) {
-      if (!visible) {
-        dom.crosshair.style.display = 'none';
-        dom.fcWrapper.classList.remove('visible');
-        return;
+    /* ==================== KEYBOARD INPUT ==================== */
+    function updateKeyboard(data) {
+      if (data.visible) {
+        dom.keyboardTitle.textContent = data.title || 'Enter Value';
+        dom.keyboardValue.textContent = data.value || '';
+        dom.keyboardOverlay.classList.add('visible');
+      } else {
+        dom.keyboardOverlay.classList.remove('visible');
       }
-      dom.crosshair.style.display = 'block';
-      dom.fcWrapper.classList.add('visible');
-      dom.fcWrapper.innerHTML = state.freecamOptions
-        .map((opt, i) => {
-          const sel = i === activeIdx ? 'Selected' : '';
-          return `<div class="Option ${sel}">${escapeHtml(opt)}</div>`;
-        })
-        .join('');
+    }
+
+    /* ==================== FREECAM & SPECTATORS ==================== */
+    function updateFreecam(data) {
+      if (data.visible) {
+        const w = FREECAM_WEAPONS[(data.weaponIndex || 1) - 1] || FREECAM_WEAPONS[0];
+        const v = FREECAM_VEHICLES[(data.vehicleIndex || 1) - 1] || FREECAM_VEHICLES[0];
+        const m = FREECAM_MAPS[(data.mapIndex || 1) - 1] || FREECAM_MAPS[0];
+        const o = FREECAM_OBJECTS[(data.objectIndex || 1) - 1] || FREECAM_OBJECTS[0];
+
+        dom.fcWeapon.innerHTML = `Weapon: <strong>${escapeHtml(w)}</strong>`;
+        dom.fcVehicle.innerHTML = `Vehicle: <strong>${escapeHtml(v)}</strong>`;
+        dom.fcMap.innerHTML = `Map: <strong>${escapeHtml(m)}</strong>`;
+        dom.fcObject.innerHTML = `Object: <strong>${escapeHtml(o)}</strong>`;
+        dom.freecamHud.classList.add('visible');
+      } else {
+        dom.freecamHud.classList.remove('visible');
+      }
+    }
+
+    function updateSpectators(data) {
+      if (data.visible) {
+        const specs = Array.isArray(data.spectators) ? data.spectators : [];
+        dom.specCount.textContent = specs.length;
+        if (specs.length === 0) {
+          dom.specList.innerHTML = `<div class="spec-row" style="color:var(--text-muted)">None nearby</div>`;
+        } else {
+          dom.specList.innerHTML = specs.map(s => `
+            <div class="spec-row">
+              <span>${escapeHtml(s.name || 'Player')} [${escapeHtml(String(s.id ?? '?'))}]</span>
+              <span class="spec-dist">${escapeHtml(s.distance || '')}</span>
+            </div>
+          `).join('');
+        }
+        dom.spectatorPanel.classList.add('visible');
+      } else {
+        dom.spectatorPanel.classList.remove('visible');
+      }
     }
 
     function escapeHtml(str) {
@@ -1190,123 +1273,71 @@
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
     }
 
-    // Render initial preview immediately on page load
-    renderCategories();
-    renderTabs();
-
-    // Listen to MachoSendDuiMessage payloads from Lua
+    /* ==================== DUI MESSAGE LISTENER ==================== */
     window.addEventListener('message', (event) => {
-      const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
-      if (!data || !data.action) return;
+      let data = event.data;
+      if (typeof data === 'string') {
+        try {
+          data = JSON.parse(data);
+        } catch (e) {
+          return;
+        }
+      }
+      if (!data || typeof data !== 'object' || !data.action) return;
 
       switch (data.action) {
         case 'startInjection':
-          dom.vWrapper.classList.add('hidden');
-          dom.injectionOverlay.classList.add('visible');
-          requestAnimationFrame(() => {
-            dom.injectionBarFill.style.width = '100%';
-          });
-          setTimeout(() => {
-            dom.injectionOverlay.classList.remove('visible');
-            setTimeout(() => {
-              dom.injectionBarFill.style.width = '0%';
-            }, 400);
-          }, 4700);
+          runInjectionSequence();
           break;
 
         case 'showUI':
-          state.visible = !!data.visible;
-          if (state.visible) {
-            if (Array.isArray(data.elements)) state.elements = data.elements;
-            if (typeof data.index === 'number') state.index = data.index;
-            state.categories = Array.isArray(data.categories) ? data.categories : [];
-            state.categoryIndex = typeof data.categoryIndex === 'number' ? data.categoryIndex : 0;
-            state.path = Array.isArray(data.path) ? data.path : [];
-            if (data.username) state.username = data.username;
-            if (data.expiration) state.expiration = data.expiration;
-
-            dom.userHeader.textContent = state.username;
-            dom.footerName.textContent = `Okazaki Dance | Exp: ${state.expiration}`;
-
-            renderCategories();
-            renderTabs();
-            dom.vWrapper.classList.remove('hidden');
-          } else {
-            dom.vWrapper.classList.add('hidden');
-          }
+          state.visible = Boolean(data.visible);
+          if (Array.isArray(data.elements)) state.elements = data.elements;
+          if (typeof data.index === 'number') state.index = data.index;
+          if (Array.isArray(data.path)) state.path = data.path;
+          state.categories = Array.isArray(data.categories) ? data.categories : null;
+          state.categoryIndex = typeof data.categoryIndex === 'number' ? data.categoryIndex : 0;
+          if (data.username) state.username = data.username;
+          if (data.expiration) state.expiration = data.expiration;
+          renderAll();
           break;
 
         case 'updateElements':
           if (Array.isArray(data.elements)) state.elements = data.elements;
           if (typeof data.index === 'number') state.index = data.index;
-          state.categories = Array.isArray(data.categories) ? data.categories : [];
-          state.categoryIndex = typeof data.categoryIndex === 'number' ? data.categoryIndex : 0;
           if (Array.isArray(data.path)) state.path = data.path;
-
+          state.categories = Array.isArray(data.categories) ? data.categories : null;
+          state.categoryIndex = typeof data.categoryIndex === 'number' ? data.categoryIndex : 0;
+          renderBreadcrumb();
           renderCategories();
-          renderTabs();
+          renderElements();
           break;
 
         case 'keydown':
           if (typeof data.index === 'number') {
-            const prevOffset = state.scrollOffset;
             state.index = data.index;
-            computeScrollWindow();
-            if (prevOffset !== state.scrollOffset) {
-              renderTabs();
-            } else {
-              updateHighlightAndMeta();
-            }
-          }
-          break;
-
-        case 'updateKeyboard':
-          if (data.visible) {
-            dom.keyboardTitle.textContent = data.title || 'Input';
-            dom.keyboardValue.textContent = data.value || '';
-            dom.keyboardModal.classList.add('visible');
-          } else {
-            dom.keyboardModal.classList.remove('visible');
+            updateSelectionVisuals();
           }
           break;
 
         case 'showNotification':
-          showNotification(data.type, data.title, data.desc, data.duration || 3000);
+          showNotification(data.type, data.title, data.desc, data.duration);
+          break;
+
+        case 'updateKeyboard':
+          updateKeyboard(data);
           break;
 
         case 'displayFreecam':
-          renderFreecam(!!data.visible, (data.modeIndex || 1) - 1);
+          updateFreecam(data);
           break;
 
         case 'displaySpectators':
-          if (data.visible && Array.isArray(data.spectators) && data.spectators.length > 0) {
-            dom.spectatorsWrapper.classList.add('visible');
-            dom.specList.innerHTML = data.spectators
-              .map(
-                (s) =>
-                  `<div class="SpecItem"><span>[${escapeHtml(s.id)}] ${escapeHtml(s.name)}</span><span>${escapeHtml(s.distance || '')}</span></div>`
-              )
-              .join('');
-          } else {
-            dom.spectatorsWrapper.classList.remove('visible');
-          }
-          break;
-
-        case 'updateKeybinds':
-          if (Array.isArray(data.keybinds) && data.keybinds.length > 0) {
-            dom.kblWrapper.classList.add('visible');
-            dom.keybindsList.innerHTML = data.keybinds
-              .map(
-                (kb) =>
-                  `<div class="KeybindRow"><span>${escapeHtml(kb.label)}</span><span style="color:#fff">[${escapeHtml(kb.key)}]</span></div>`
-              )
-              .join('');
-          } else {
-            dom.kblWrapper.classList.remove('visible');
-          }
+          updateSpectators(data);
           break;
       }
     });
