@@ -122,14 +122,14 @@
       position: relative;
       display: flex;
       flex-direction: column;
-      opacity: 0;
-      transform: translateX(-1vw);
+      opacity: 1;
+      transform: translateX(0);
       transition: opacity 0.22s ease, transform 0.22s ease;
     }
 
-    .VWrapper.visible {
-      opacity: 1;
-      transform: translateX(0);
+    .VWrapper.hidden {
+      opacity: 0;
+      transform: translateX(-1vw);
     }
 
     .VLeftElements {
@@ -832,7 +832,7 @@
 
           <!-- Breadcrumb Path -->
           <div class="VPathBar">
-            <span id="pathText">Home</span>
+            <span id="pathText">Self Options</span>
             <span id="userHeader">DanceBypass</span>
           </div>
 
@@ -864,7 +864,7 @@
                   <div class="FooterDot"></div>
                   <span id="footerName" class="Name">Okazaki Dance | Exp: N/A</span>
                 </div>
-                <span id="footerIndicator" class="Indicator">0/0</span>
+                <span id="footerIndicator" class="Indicator">1/7</span>
               </div>
 
               <div class="VBind">
@@ -919,14 +919,27 @@
     const MAX_VISIBLE_ITEMS = 12;
     const ITEM_HEIGHT_VW = 1.5625;
 
+    // Default initial state so the UI is immediately visible when opened directly in a browser
     const state = {
-      visible: false,
-      elements: [],
+      visible: true,
+      elements: [
+        { type: 'scrollable', label: 'Revive', value: 1, values: ['Script', 'Native'], desc: 'This will attempt to revive you.' },
+        { type: 'button', label: 'Heal', desc: 'This will refill your health to the maximum value.' },
+        { type: 'button', label: 'Armor', desc: 'This will refill your armour to the maximum value.' },
+        { type: 'checkbox', label: 'Godmode', checked: false, desc: 'This will give your player godmode.' },
+        { type: 'divider', label: 'Movement' },
+        { type: 'checkbox', label: 'Noclip', checked: false, desc: 'Fly freely around the map.' },
+        { type: 'checkbox', label: 'Freecam', checked: false, desc: 'Detach your camera from your character.' }
+      ],
       index: 0,
       scrollOffset: 0,
-      categories: [],
+      categories: [
+        { label: 'Player' },
+        { label: 'Miscellaneous' },
+        { label: 'Wardrobe' }
+      ],
       categoryIndex: 0,
-      path: [],
+      path: ['Self Options'],
       username: 'DanceBypass',
       expiration: 'N/A',
       freecamOptions: [
@@ -1180,12 +1193,18 @@
         .replace(/"/g, '&quot;');
     }
 
+    // Render initial preview immediately on page load
+    renderCategories();
+    renderTabs();
+
+    // Listen to MachoSendDuiMessage payloads from Lua
     window.addEventListener('message', (event) => {
       const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
       if (!data || !data.action) return;
 
       switch (data.action) {
         case 'startInjection':
+          dom.vWrapper.classList.add('hidden');
           dom.injectionOverlay.classList.add('visible');
           requestAnimationFrame(() => {
             dom.injectionBarFill.style.width = '100%';
@@ -1214,9 +1233,9 @@
 
             renderCategories();
             renderTabs();
-            dom.vWrapper.classList.add('visible');
+            dom.vWrapper.classList.remove('hidden');
           } else {
-            dom.vWrapper.classList.remove('visible');
+            dom.vWrapper.classList.add('hidden');
           }
           break;
 
