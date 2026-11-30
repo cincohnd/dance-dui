@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OKAZAKI DANCE DUI</title>
+  <!-- Phosphor Icons for menu icons & carets -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    :root {
+      --accent: rgb(225, 225, 232);
+      --accent-glow: rgba(225, 225, 232, 0.28);
+      --accent-soft: rgba(255, 255, 255, 0.12);
+      --bg-dark: rgba(11, 11, 13, 0.95);
+      --bg-panel: rgba(17, 17, 20, 0.96);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --text-main: #ffffff;
+      --text-muted: rgba(255, 255, 255, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body, html {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: transparent;
+      color: var(--text-main);
+    }
+
+    #root {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    /* ================= INJECTION LOADER ================= */
+    .InjectionOverlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(6, 6, 8, 0.7);
+      backdrop-filter: blur(4px);
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .InjectionOverlay.visible {
+      opacity: 1;
+    }
+
+    .InjectionBox {
+      background: var(--bg-dark);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 0 28px rgba(0, 0, 0, 0.85), 0 0 15px rgba(255, 255, 255, 0.1);
+      border-radius: 0.5vw;
+      padding: 1.4vw 2.2vw;
+      text-align: center;
+      width: 20vw;
+    }
+
+    .InjectionTitle {
+      font-size: 0.95vw;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #fff;
+      text-transform: uppercase;
+      margin-bottom: 0.35vw;
+    }
+
+    .InjectionSub {
+      font-size: 0.72vw;
+      color: var(--text-muted);
+      margin-bottom: 0.9vw;
+    }
+
+    .InjectionBarBg {
+      width: 100%;
+      height: 0.3vw;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .InjectionBarFill {
+      width: 0%;
+      height: 100%;
+      background: #ffffff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+      transition: width 4.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ================= MENU POSITIONER & WRAPPER ================= */
+    .MenuPositioner {
+      display: flex;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      padding: 2vw;
+      pointer-events: none;
+      justify-content: flex-start;
+      align-items: flex-start;
+      z-index: 1000;
+    }
+
+    .VWrapper {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      transform: translateX(-1vw);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .VWrapper.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .VLeftElements {
+      width: 19.5vw;
+      background: var(--bg-dark);
+      border: 0.052vw solid var(--border-subtle);
+      border-radius: 0.45vw;
+      overflow: hidden;
+      box-shadow: 0 0.8vw 2.4vw rgba(0, 0, 0, 0.85);
+    }
+
+    /* Banner (Matched to 400x124 aspect ratio of okazakibanner.jpg) */
+    .VBanner {
+      width: 100%;
+      height: 6.05vw;
+      position: relative;
+      overflow: hidden;
+      background: #08080a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 0.052vw solid rgba(255, 255, 255, 0.14);
+    }
+
+    .VBanner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    /* Breadcrumb Path */
+    .VPathBar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.35vw 0.75vw;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom: 0.052vw solid var(--border-subtle);
+      font-size: 0.65vw;
+      font-weight: 600;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Inner Layout (Scrollbar + Tabs) */
+    .VLeftInnerElements {
+      display: flex;
+      flex-direction: row;
+      padding: 0.45vw;
+      gap: 0.4vw;
+      position: relative;
+    }
+
+    .VScroll {
+      width: 0.65vw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.15vw 0;
+      color: var(--text-muted);
+    }
+
+    .PScrollIcon {
+      width: 0.65vw;
+      height: 0.65vw;
+      color: var(--accent);
+    }
+
+    .VSProgressWrapper {
+      width: 0.18vw;
+      flex: 1;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      margin: 0.2vw 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .VSProgress {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 30%;
+      top: 0%;
+      background: var(--accent);
+      box-shadow: 0 0 0.25vw rgba(255, 255, 255, 0.65);
+      border-radius: 999px;
+      transition: top 150ms ease, height 150ms ease;
+    }
+
+    .PRightElements {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Categories Header */
+    .PCategories {
+      display: none;
+      width: 100%;
+      height: 1.55vw;
+      background: rgba(255, 255, 255, 0.03);
+      border: 0.052vw solid var(--border-subtle);
+      border-radius: 0.3vw;
+      margin-bottom: 0.4vw;
+      overflow: hidden;
+    }
+
+    .PCategories.active-bar {
+      display: flex;
+    }
+
+    .PCategory {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65vw;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 0.18s ease;
+      white-space: nowrap;
+      padding: 0 0.3vw;
+    }
+
+    .PCategory.active {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      box-shadow: inset 0 0 0.3vw rgba(255, 255, 255, 0.35);
+    }
+
+    /* Tabs Container */
+    .VTabs {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      max-height: 18.75vw; /* 12 items * 1.5625vw */
+      overflow: hidden;
+    }
+
+    .VHighlight {
+      position: absolute;
+      width: 100%;
+      top: 0vw;
+      height: 1.5625vw;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.1) 100%);
+      border: 0.052vw solid rgba(255, 255, 255, 0.55);
+      border-radius: 0.3083vw;
+      box-shadow: 0vw 0vw 0.25vw rgba(255, 255, 255, 0.25);
+      z-index: 0;
+      transition: top 140ms cubic-bezier(0.22, 1, 0.36, 1), height 120ms ease;
+      pointer-events: none;
+    }
+
+    .VTab {
+      position: relative;
+      z-index: 1;
+      height: 1.5625vw;
+      min-height: 1.5625vw;
+      padding: 0 0.55vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72vw;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.8);
+      border-radius: 0.3083vw;
+      transition: color 0.15s ease;
+    }
+
+    .VTab.Selected {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .VTLeft {
+      display: flex;
+      align-items: center;
+      gap: 0.4vw;
+      overflow: hidden;
+    }
+
+    .VTLeft i {
+      font-size: 0.82vw;
+      color: var(--accent);
+    }
+
+    .VTab.Selected .VTLeft i {
+      color: #fff;
+    }
+
+    .VTLabel {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .VOptions {
+      display: flex;
+      align-items: center;
+      gap: 0.45vw;
+    }
+
+    /* Divider */
+    .Divider {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.45vw;
+      opacity: 0.85;
+    }
+
+    .Divider .Left,
+    .Divider .Right {
+      flex: 1;
+      height: 0.052vw;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+    }
+
+    .Divider .Label {
+      font-size: 0.62vw;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+
+    /* Checkbox */
+    .Checkbox {
+      width: 0.82vw;
+      height: 0.82vw;
+      border-radius: 0.2vw;
+      border: 0.06vw solid rgba(255, 255, 255, 0.32);
+      background: rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .Checkbox.Checked {
+      border-color: #ffffff;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .Checkbox .Inside {
+      width: 0.44vw;
+      height: 0.44vw;
+      border-radius: 0.1vw;
+      background: #ffffff;
+      box-shadow: 0 0 0.25vw rgba(255, 255, 255, 0.8);
+      transform: scale(0);
+      transition: transform 0.15s ease;
+    }
+
+    .Checkbox.Checked .Inside {
+      transform: scale(1);
+    }
+
+    /* Scrollable Selector */
+    .Scrollable {
+      display: flex;
+      align-items: center;
+      gap: 0.3vw;
+      font-size: 0.68vw;
+      color: rgba(255, 255, 255, 0.92);
+      background: rgba(0, 0, 0, 0.38);
+      padding: 0.12vw 0.35vw;
+      border-radius: 0.22vw;
+      border: 0.05vw solid rgba(255, 255, 255, 0.1);
+    }
+
+    .Scrollable span {
+      max-width: 6.2vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .caret-icon {
+      font-size: 0.62vw;
+      color: var(--accent);
+    }
+
+    /* Slider */
+    .SliderWrapper {
+      display: flex;
+      align-items: center;
+      gap: 0.35vw;
+    }
+
+    .SliderVal {
+      font-size: 0.62vw;
+      color: var(--text-muted);
+      min-width: 1.4vw;
+      text-align: right;
+    }
+
+    .Slider {
+      width: 4.5vw;
+      height: 0.28vw;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .Slider .Progress {
+      height: 100%;
+      background: #ffffff;
+      border-radius: 999px;
+      position: relative;
+      box-shadow: 0 0 0.25vw rgba(255, 255, 255, 0.7);
+    }
+
+    .Slider .Thumb {
+      width: 0.52vw;
+      height: 0.52vw;
+      border-radius: 50%;
+      background: #fff;
+      border: 0.08vw solid #111;
+      position: absolute;
+      right: -0.26vw;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    /* Footer */
+    .VFooter {
+      margin-top: 0.4vw;
+      padding: 0.38vw 0.55vw;
+      background: rgba(255, 255, 255, 0.03);
+      border-top: 0.052vw solid var(--border-subtle);
+      border-radius: 0.25vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.65vw;
+      color: var(--text-muted);
+    }
+
+    .FooterInfo {
+      display: flex;
+      align-items: center;
+      gap: 0.35vw;
+    }
+
+    .FooterDot {
+      width: 0.4vw;
+      height: 0.4vw;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 0.3vw rgba(255, 255, 255, 0.85);
+    }
+
+    .VFooter .Name {
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .VFooter .Indicator {
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    /* Keybind Hint Box */
+    .VBind {
+      margin-top: 0.35vw;
+      padding: 0.32vw 0.55vw;
+      background: rgba(15, 15, 18, 0.9);
+      border: 0.052vw solid var(--border-subtle);
+      border-radius: 0.3vw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .PromptText {
+      display: flex;
+      align-items: center;
+      gap: 0.28vw;
+      font-size: 0.64vw;
+      color: var(--text-muted);
+    }
+
+    .KeyBindPart {
+      background: rgba(255, 255, 255, 0.12);
+      border: 0.05vw solid rgba(255, 255, 255, 0.45);
+      color: #fff;
+      padding: 0.08vw 0.32vw;
+      border-radius: 0.2vw;
+      font-weight: 600;
+    }
+
+    /* Description Box */
+    .VDesc {
+      margin-top: 0.45vw;
+      width: 19.5vw;
+      padding: 0.5vw 0.7vw;
+      background: var(--bg-dark);
+      border: 0.052vw solid var(--border-subtle);
+      border-left: 0.16vw solid #ffffff;
+      border-radius: 0.35vw;
+      font-size: 0.68vw;
+      color: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 0.4vw 1.2vw rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      transition: opacity 180ms ease;
+    }
+
+    .VDesc.visible {
+      opacity: 1;
+    }
+
+    /* ================= FREECAM OVERLAY ================= */
+    .Crosshair {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 0.45vw;
+      height: 0.45vw;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 0.1vw solid #ffffff;
+      box-shadow: 0 0 0.35vw rgba(255, 255, 255, 0.8);
+      pointer-events: none;
+      display: none;
+      z-index: 900;
+    }
+
+    .FCWrapper {
+      position: fixed;
+      bottom: 2.5vw;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      flex-direction: row;
+      align-items: center;
+      gap: 0.45vw;
+      background: var(--bg-dark);
+      border: 0.052vw solid var(--border-subtle);
+      padding: 0.4vw 0.6vw;
+      border-radius: 0.4vw;
+      box-shadow: 0 0.5vw 1.5vw rgba(0, 0, 0, 0.8);
+      z-index: 900;
+    }
+
+    .FCWrapper.visible {
+      display: flex;
+    }
+
+    .FCWrapper .Option {
+      padding: 0.3vw 0.65vw;
+      font-size: 0.68vw;
+      font-weight: 600;
+      border-radius: 0.25vw;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.03);
+      transition: all 0.15s ease;
+    }
+
+    .FCWrapper .Option.Selected {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.2);
+      border: 0.05vw solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 0 0.4vw rgba(255, 255, 255, 0.25);
+    }
+
+    /* ================= KEYBOARD INPUT MODAL ================= */
+    .KeyboardModal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.95);
+      width: 22vw;
+      background: var(--bg-panel);
+      border: 0.06vw solid rgba(255, 255, 255, 0.45);
+      border-radius: 0.45vw;
+      padding: 1vw 1.2vw;
+      box-shadow: 0 0 2vw rgba(0, 0, 0, 0.9), 0 0 1vw rgba(255, 255, 255, 0.12);
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.16s ease;
+    }
+
+    .KeyboardModal.visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .KeyboardTitle {
+      font-size: 0.78vw;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.55vw;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .KeyboardBox {
+      width: 100%;
+      min-height: 2vw;
+      background: rgba(0, 0, 0, 0.55);
+      border: 0.052vw solid rgba(255, 255, 255, 0.18);
+      border-radius: 0.3vw;
+      padding: 0.45vw 0.65vw;
+      font-size: 0.8vw;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .KeyboardCursor {
+      display: inline-block;
+      width: 0.08vw;
+      height: 0.9vw;
+      background: #ffffff;
+      margin-left: 0.15vw;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .KeyboardHint {
+      margin-top: 0.45vw;
+      font-size: 0.62vw;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    /* ================= SPECTATORS LIST ================= */
+    .SpectatorsWrapper {
+      position: fixed;
+      top: 2vw;
+      right: 2vw;
+      width: 14vw;
+      background: var(--bg-dark);
+      border: 0.052vw solid var(--border-subtle);
+      border-radius: 0.4vw;
+      overflow: hidden;
+      display: none;
+      z-index: 950;
+    }
+
+    .SpectatorsWrapper.visible {
+      display: block;
+    }
+
+    .SpecHeader {
+      padding: 0.45vw 0.65vw;
+      background: rgba(255, 255, 255, 0.08);
+      border-bottom: 0.052vw solid var(--border-subtle);
+      font-size: 0.7vw;
+      font-weight: 700;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 0.35vw;
+    }
+
+    .SpecList {
+      padding: 0.4vw 0.65vw;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25vw;
+      font-size: 0.66vw;
+    }
+
+    .SpecItem {
+      display: flex;
+      justify-content: space-between;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    /* ================= KEYBINDS HUD ================= */
+    .KBLWrapper {
+      position: fixed;
+      bottom: 2vw;
+      right: 2vw;
+      width: 14vw;
+      background: var(--bg-dark);
+      border: 0.052vw solid var(--border-subtle);
+      border-radius: 0.4vw;
+      padding: 0.45vw 0.65vw;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 900;
+    }
+
+    .KBLWrapper.visible {
+      opacity: 1;
+    }
+
+    .KBLWrapper .Header {
+      display: flex;
+      align-items: center;
+      gap: 0.35vw;
+      font-size: 0.7vw;
+      font-weight: 700;
+      color: #ffffff;
+      padding-bottom: 0.3vw;
+      border-bottom: 0.052vw solid var(--border-subtle);
+      margin-bottom: 0.3vw;
+    }
+
+    .Keybinds {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25vw;
+      font-size: 0.65vw;
+    }
+
+    .KeybindRow {
+      display: flex;
+      justify-content: space-between;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    /* ================= NOTIFICATIONS ================= */
+    .NotificationsWrapper {
+      position: fixed;
+      top: 2vw;
+      right: 2vw;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45vw;
+      z-index: 3000;
+      pointer-events: none;
+    }
+
+    .NotifCard {
+      width: 17.5vw;
+      background: var(--bg-panel);
+      border: 0.052vw solid var(--border-subtle);
+      border-left: 0.2vw solid #ffffff;
+      border-radius: 0.35vw;
+      padding: 0.55vw 0.75vw;
+      box-shadow: 0 0.5vw 1.5vw rgba(0, 0, 0, 0.85);
+      animation: slideIn 0.22s ease forwards;
+    }
+
+    .NotifCard.error { border-left-color: #ff4d6d; }
+    .NotifCard.success { border-left-color: #38e58c; }
+    .NotifCard.info { border-left-color: #ffffff; }
+
+    .NotifTitle {
+      font-size: 0.72vw;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 0.15vw;
+    }
+
+    .NotifDesc {
+      font-size: 0.65vw;
+      color: var(--text-muted);
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(1.5vw); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+  </style>
+</head>
+<body>
+  <div id="root">
+    <!-- Injection Loader -->
+    <div id="injectionOverlay" class="InjectionOverlay">
+      <div class="InjectionBox">
+        <div class="InjectionTitle">OKAZAKI DANCE</div>
+        <div class="InjectionSub">Initializing &amp; Injecting Menu...</div>
+        <div class="InjectionBarBg">
+          <div id="injectionBarFill" class="InjectionBarFill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Freecam Crosshair & Mode Bar -->
+    <div id="crosshair" class="Crosshair"></div>
+    <div id="fcWrapper" class="FCWrapper"></div>
+
+    <!-- Main Menu Container -->
+    <div class="MenuPositioner">
+      <div id="vWrapper" class="VWrapper">
+        <div class="VLeftElements">
+          <!-- Custom Okazaki Dance Banner -->
+          <div class="VBanner">
+            <img src="okazakibanner.jpg" alt="Okazaki Dance Banner" />
+          </div>
+
+          <!-- Breadcrumb Path -->
+          <div class="VPathBar">
+            <span id="pathText">Home</span>
+            <span id="userHeader">DanceBypass</span>
+          </div>
+
+          <!-- Inner Elements -->
+          <div class="VLeftInnerElements">
+            <!-- Scrollbar -->
+            <div class="VScroll">
+              <svg class="Icon PScrollIcon" viewBox="0 0 24 24">
+                <path fill="currentColor" d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6l-6 6z"></path>
+              </svg>
+              <div class="VSProgressWrapper">
+                <div id="scrollThumb" class="VSProgress"></div>
+              </div>
+              <svg class="Icon PScrollIcon" viewBox="0 0 24 24">
+                <path fill="currentColor" d="M7.41 8.58L12 13.17l4.59-4.59L18 10l-6 6l-6-6z"></path>
+              </svg>
+            </div>
+
+            <!-- Categories, Tabs, Footer -->
+            <div class="PRightElements">
+              <div id="pCategories" class="PCategories"></div>
+
+              <div id="vTabs" class="VTabs">
+                <div id="vHighlight" class="VHighlight"></div>
+              </div>
+
+              <div class="VFooter">
+                <div class="FooterInfo">
+                  <div class="FooterDot"></div>
+                  <span id="footerName" class="Name">Okazaki Dance | Exp: N/A</span>
+                </div>
+                <span id="footerIndicator" class="Indicator">0/0</span>
+              </div>
+
+              <div class="VBind">
+                <div class="PromptText">
+                  <span class="TextPart">Press</span>
+                  <span class="KeyBindPart">PageDown</span>
+                  <span class="TextPart">to set a keybind</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Description Box -->
+        <div id="vDesc" class="VDesc">
+          <span id="vDescText"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Keyboard Input Modal -->
+    <div id="keyboardModal" class="KeyboardModal">
+      <div id="keyboardTitle" class="KeyboardTitle">Input</div>
+      <div class="KeyboardBox">
+        <div><span id="keyboardValue"></span><span class="KeyboardCursor"></span></div>
+      </div>
+      <div class="KeyboardHint">ENTER to confirm &bull; ESC to cancel</div>
+    </div>
+
+    <!-- Spectators List -->
+    <div id="spectatorsWrapper" class="SpectatorsWrapper">
+      <div class="SpecHeader"><i class="ph ph-eye"></i> <span>Spectators</span></div>
+      <div id="specList" class="SpecList"></div>
+    </div>
+
+    <!-- Keybinds HUD -->
+    <div id="kblWrapper" class="KBLWrapper">
+      <div class="Header">
+        <svg class="Icon" width="14" height="14" viewBox="0 0 24 24">
+          <path d="M4 8h16v8H4z" fill="currentColor"></path>
+        </svg>
+        <span>Keybinds</span>
+      </div>
+      <div id="keybindsList" class="Keybinds"></div>
+    </div>
+
+    <!-- Notifications -->
+    <div id="notificationsWrapper" class="NotificationsWrapper"></div>
+  </div>
+
+  <script>
+    const MAX_VISIBLE_ITEMS = 12;
+    const ITEM_HEIGHT_VW = 1.5625;
+
+    const state = {
+      visible: false,
+      elements: [],
+      index: 0,
+      scrollOffset: 0,
+      categories: [],
+      categoryIndex: 0,
+      path: [],
+      username: 'DanceBypass',
+      expiration: 'N/A',
+      freecamOptions: [
+        'Default',
+        'Teleport',
+        'Shoot Weapon',
+        'Shoot Vehicle',
+        'Map Destroyer',
+        'Spawn Object',
+        'Helicopter Attack'
+      ],
+      freecamIndex: 0
+    };
+
+    const dom = {
+      injectionOverlay: document.getElementById('injectionOverlay'),
+      injectionBarFill: document.getElementById('injectionBarFill'),
+      vWrapper: document.getElementById('vWrapper'),
+      pCategories: document.getElementById('pCategories'),
+      vTabs: document.getElementById('vTabs'),
+      vHighlight: document.getElementById('vHighlight'),
+      scrollThumb: document.getElementById('scrollThumb'),
+      pathText: document.getElementById('pathText'),
+      userHeader: document.getElementById('userHeader'),
+      footerName: document.getElementById('footerName'),
+      footerIndicator: document.getElementById('footerIndicator'),
+      vDesc: document.getElementById('vDesc'),
+      vDescText: document.getElementById('vDescText'),
+      keyboardModal: document.getElementById('keyboardModal'),
+      keyboardTitle: document.getElementById('keyboardTitle'),
+      keyboardValue: document.getElementById('keyboardValue'),
+      notificationsWrapper: document.getElementById('notificationsWrapper'),
+      crosshair: document.getElementById('crosshair'),
+      fcWrapper: document.getElementById('fcWrapper'),
+      spectatorsWrapper: document.getElementById('spectatorsWrapper'),
+      specList: document.getElementById('specList'),
+      kblWrapper: document.getElementById('kblWrapper'),
+      keybindsList: document.getElementById('keybindsList')
+    };
+
+    function renderCategories() {
+      if (!state.categories || state.categories.length === 0) {
+        dom.pCategories.classList.remove('active-bar');
+        dom.pCategories.innerHTML = '';
+        return;
+      }
+
+      dom.pCategories.classList.add('active-bar');
+      dom.pCategories.innerHTML = state.categories
+        .map((cat, idx) => {
+          const activeClass = idx === state.categoryIndex ? 'active' : '';
+          return `<div class="PCategory ${activeClass}"><span>${escapeHtml(cat.label || '')}</span></div>`;
+        })
+        .join('');
+    }
+
+    function computeScrollWindow() {
+      const total = state.elements.length;
+      if (total <= MAX_VISIBLE_ITEMS) {
+        state.scrollOffset = 0;
+        return;
+      }
+      if (state.index < state.scrollOffset) {
+        state.scrollOffset = state.index;
+      } else if (state.index >= state.scrollOffset + MAX_VISIBLE_ITEMS) {
+        state.scrollOffset = state.index - MAX_VISIBLE_ITEMS + 1;
+      }
+      const maxOffset = Math.max(0, total - MAX_VISIBLE_ITEMS);
+      state.scrollOffset = Math.max(0, Math.min(state.scrollOffset, maxOffset));
+    }
+
+    function renderTabs() {
+      Array.from(dom.vTabs.querySelectorAll('.VTab')).forEach((el) => el.remove());
+
+      const total = state.elements.length;
+      if (total === 0) {
+        dom.vHighlight.style.display = 'none';
+        dom.footerIndicator.textContent = '0/0';
+        dom.vDesc.classList.remove('visible');
+        return;
+      }
+
+      computeScrollWindow();
+
+      const visibleSlice = state.elements.slice(
+        state.scrollOffset,
+        state.scrollOffset + MAX_VISIBLE_ITEMS
+      );
+
+      visibleSlice.forEach((item, sliceIdx) => {
+        const realIdx = state.scrollOffset + sliceIdx;
+        const isSelected = realIdx === state.index;
+        const tab = document.createElement('div');
+        tab.className = 'VTab' + (isSelected ? ' Selected' : '');
+
+        if (item.type === 'divider') {
+          tab.innerHTML = `
+            <div class="Divider">
+              <div class="Left"></div>
+              <span class="Label">${escapeHtml(item.label || '')}</span>
+              <div class="Right"></div>
+            </div>
+          `;
+        } else {
+          const iconHtml = item.icon ? `<i class="${escapeHtml(item.icon)}"></i>` : '';
+          let rightHtml = '';
+
+          if (item.type === 'subMenu') {
+            rightHtml = `<i class="ph ph-caret-right caret-icon"></i>`;
+          } else if (item.type === 'checkbox') {
+            const checkedClass = item.checked ? 'Checked' : '';
+            rightHtml = `<div class="Checkbox ${checkedClass}"><div class="Inside"></div></div>`;
+          } else if (item.type === 'scrollable' || item.type === 'scrollable-checkbox') {
+            const values = Array.isArray(item.values) ? item.values : [];
+            const valIdx = Math.max(0, Math.min((item.value || 1) - 1, values.length - 1));
+            const currentVal = values[valIdx] !== undefined ? values[valIdx] : '';
+            const checkboxHtml =
+              item.type === 'scrollable-checkbox'
+                ? `<div class="Checkbox ${item.checked ? 'Checked' : ''}"><div class="Inside"></div></div>`
+                : '';
+
+            rightHtml = `
+              <div class="VOptions">
+                <div class="Scrollable">
+                  <i class="ph ph-caret-left caret-icon"></i>
+                  <span>${escapeHtml(String(currentVal))}</span>
+                  <i class="ph ph-caret-right caret-icon"></i>
+                </div>
+                ${checkboxHtml}
+              </div>
+            `;
+          } else if (item.type === 'slider' || item.type === 'slider-checkbox') {
+            const min = item.min !== undefined ? item.min : 0;
+            const max = item.max !== undefined ? item.max : 100;
+            const val = item.value !== undefined ? item.value : min;
+            const pct = max > min ? Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100)) : 0;
+            const checkboxHtml =
+              item.type === 'slider-checkbox'
+                ? `<div class="Checkbox ${item.checked ? 'Checked' : ''}"><div class="Inside"></div></div>`
+                : '';
+
+            rightHtml = `
+              <div class="VOptions">
+                <div class="SliderWrapper">
+                  <span class="SliderVal">${val}</span>
+                  <div class="Slider">
+                    <div class="Progress" style="width: ${pct}%;"><div class="Thumb"></div></div>
+                  </div>
+                </div>
+                ${checkboxHtml}
+              </div>
+            `;
+          }
+
+          tab.innerHTML = `
+            <div class="VTLeft">
+              ${iconHtml}
+              <span class="VTLabel">${escapeHtml(item.label || '')}</span>
+            </div>
+            ${rightHtml}
+          `;
+        }
+
+        dom.vTabs.appendChild(tab);
+      });
+
+      updateHighlightAndMeta();
+    }
+
+    function updateHighlightAndMeta() {
+      const total = state.elements.length;
+      if (total === 0) return;
+
+      const currentItem = state.elements[state.index];
+      if (!currentItem || currentItem.type === 'divider') {
+        dom.vHighlight.style.display = 'none';
+      } else {
+        dom.vHighlight.style.display = 'block';
+        const visualRow = state.index - state.scrollOffset;
+        dom.vHighlight.style.top = `${visualRow * ITEM_HEIGHT_VW}vw`;
+      }
+
+      const tabNodes = dom.vTabs.querySelectorAll('.VTab');
+      tabNodes.forEach((node, sliceIdx) => {
+        const realIdx = state.scrollOffset + sliceIdx;
+        node.classList.toggle('Selected', realIdx === state.index);
+      });
+
+      if (total <= MAX_VISIBLE_ITEMS) {
+        dom.scrollThumb.style.height = '100%';
+        dom.scrollThumb.style.top = '0%';
+      } else {
+        const thumbHeight = Math.max(12, (MAX_VISIBLE_ITEMS / total) * 100);
+        const maxTop = 100 - thumbHeight;
+        const progress = state.index / (total - 1);
+        dom.scrollThumb.style.height = `${thumbHeight}%`;
+        dom.scrollThumb.style.top = `${progress * maxTop}%`;
+      }
+
+      dom.footerIndicator.textContent = `${state.index + 1}/${total}`;
+
+      const pathStr = state.path && state.path.length > 0 ? state.path.join(' / ') : 'Main Menu';
+      dom.pathText.textContent = pathStr;
+
+      if (currentItem && currentItem.desc) {
+        dom.vDescText.textContent = currentItem.desc;
+        dom.vDesc.classList.add('visible');
+      } else {
+        dom.vDesc.classList.remove('visible');
+      }
+    }
+
+    function showNotification(type, title, desc, duration = 3000) {
+      const card = document.createElement('div');
+      card.className = `NotifCard ${type || 'info'}`;
+      card.innerHTML = `
+        <div class="NotifTitle">${escapeHtml(title || 'Okazaki Dance')}</div>
+        <div class="NotifDesc">${escapeHtml(desc || '')}</div>
+      `;
+      dom.notificationsWrapper.appendChild(card);
+
+      setTimeout(() => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateX(1vw)';
+        card.style.transition = 'all 0.2s ease';
+        setTimeout(() => card.remove(), 220);
+      }, duration);
+    }
+
+    function renderFreecam(visible, activeIdx = 0) {
+      if (!visible) {
+        dom.crosshair.style.display = 'none';
+        dom.fcWrapper.classList.remove('visible');
+        return;
+      }
+      dom.crosshair.style.display = 'block';
+      dom.fcWrapper.classList.add('visible');
+      dom.fcWrapper.innerHTML = state.freecamOptions
+        .map((opt, i) => {
+          const sel = i === activeIdx ? 'Selected' : '';
+          return `<div class="Option ${sel}">${escapeHtml(opt)}</div>`;
+        })
+        .join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.addEventListener('message', (event) => {
+      const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+      if (!data || !data.action) return;
+
+      switch (data.action) {
+        case 'startInjection':
+          dom.injectionOverlay.classList.add('visible');
+          requestAnimationFrame(() => {
+            dom.injectionBarFill.style.width = '100%';
+          });
+          setTimeout(() => {
+            dom.injectionOverlay.classList.remove('visible');
+            setTimeout(() => {
+              dom.injectionBarFill.style.width = '0%';
+            }, 400);
+          }, 4700);
+          break;
+
+        case 'showUI':
+          state.visible = !!data.visible;
+          if (state.visible) {
+            if (Array.isArray(data.elements)) state.elements = data.elements;
+            if (typeof data.index === 'number') state.index = data.index;
+            state.categories = Array.isArray(data.categories) ? data.categories : [];
+            state.categoryIndex = typeof data.categoryIndex === 'number' ? data.categoryIndex : 0;
+            state.path = Array.isArray(data.path) ? data.path : [];
+            if (data.username) state.username = data.username;
+            if (data.expiration) state.expiration = data.expiration;
+
+            dom.userHeader.textContent = state.username;
+            dom.footerName.textContent = `Okazaki Dance | Exp: ${state.expiration}`;
+
+            renderCategories();
+            renderTabs();
+            dom.vWrapper.classList.add('visible');
+          } else {
+            dom.vWrapper.classList.remove('visible');
+          }
+          break;
+
+        case 'updateElements':
+          if (Array.isArray(data.elements)) state.elements = data.elements;
+          if (typeof data.index === 'number') state.index = data.index;
+          state.categories = Array.isArray(data.categories) ? data.categories : [];
+          state.categoryIndex = typeof data.categoryIndex === 'number' ? data.categoryIndex : 0;
+          if (Array.isArray(data.path)) state.path = data.path;
+
+          renderCategories();
+          renderTabs();
+          break;
+
+        case 'keydown':
+          if (typeof data.index === 'number') {
+            const prevOffset = state.scrollOffset;
+            state.index = data.index;
+            computeScrollWindow();
+            if (prevOffset !== state.scrollOffset) {
+              renderTabs();
+            } else {
+              updateHighlightAndMeta();
+            }
+          }
+          break;
+
+        case 'updateKeyboard':
+          if (data.visible) {
+            dom.keyboardTitle.textContent = data.title || 'Input';
+            dom.keyboardValue.textContent = data.value || '';
+            dom.keyboardModal.classList.add('visible');
+          } else {
+            dom.keyboardModal.classList.remove('visible');
+          }
+          break;
+
+        case 'showNotification':
+          showNotification(data.type, data.title, data.desc, data.duration || 3000);
+          break;
+
+        case 'displayFreecam':
+          renderFreecam(!!data.visible, (data.modeIndex || 1) - 1);
+          break;
+
+        case 'displaySpectators':
+          if (data.visible && Array.isArray(data.spectators) && data.spectators.length > 0) {
+            dom.spectatorsWrapper.classList.add('visible');
+            dom.specList.innerHTML = data.spectators
+              .map(
+                (s) =>
+                  `<div class="SpecItem"><span>[${escapeHtml(s.id)}] ${escapeHtml(s.name)}</span><span>${escapeHtml(s.distance || '')}</span></div>`
+              )
+              .join('');
+          } else {
+            dom.spectatorsWrapper.classList.remove('visible');
+          }
+          break;
+
+        case 'updateKeybinds':
+          if (Array.isArray(data.keybinds) && data.keybinds.length > 0) {
+            dom.kblWrapper.classList.add('visible');
+            dom.keybindsList.innerHTML = data.keybinds
+              .map(
+                (kb) =>
+                  `<div class="KeybindRow"><span>${escapeHtml(kb.label)}</span><span style="color:#fff">[${escapeHtml(kb.key)}]</span></div>`
+              )
+              .join('');
+          } else {
+            dom.kblWrapper.classList.remove('visible');
+          }
+          break;
+      }
+    });
+  </script>
+</body>
+</html>
